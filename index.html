@@ -49,55 +49,77 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible { outli
 
 .page {
   min-height: 100%; box-sizing: border-box;
-  display: flex; gap: 48px; justify-content: center; align-items: flex-start;
+  display: flex; gap: 72px; justify-content: center; align-items: flex-start;
   padding-block: 32px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 
-/* ---------- The guide ---------- */
-.guide { width: 380px; flex: none; display: flex; flex-direction: column; gap: 28px; padding-top: 16px; font-size: 17px; line-height: 27px; }
-.guide h1 { font-size: 34px; line-height: 40px; font-weight: 600; margin: 0; letter-spacing: -0.4px; text-wrap: balance; }
-.guide .lede { margin: 12px 0 0; color: var(--ink-2); line-height: 27px; }
-.guide h2 { font-size: 20px; line-height: 26px; font-weight: 600; margin: 0 0 12px; }
-.toggle { display: flex; gap: 14px; align-items: flex-start; background: none; border: 0; padding: 0; text-align: left; color: inherit; font-size: inherit; line-height: 24px; }
-.switch { flex: none; width: 46px; height: 28px; border-radius: 999px; background: var(--ink-4); position: relative; transition: background 150ms; margin-top: 2px; }
+/* ---------- The guide: one column of notes beside the phone ---------- */
+.guide { flex: 0 1 540px; min-width: 340px; display: flex; flex-direction: column; padding-top: 18px; font-size: 17px; line-height: 28px; color: var(--ink-2); }
+.guide b { color: var(--ink); font-weight: 600; }
+.guide h1 { font-size: 40px; line-height: 46px; font-weight: 600; letter-spacing: -0.8px; color: var(--ink); margin: 0; text-wrap: balance; }
+.guide .lede { margin: 16px 0 0; font-size: 19px; line-height: 30px; text-wrap: pretty; }
+.guide h2 { font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.3px; color: var(--ink); margin: 0; }
+.gsec { margin-top: 56px; }
+.gsec > p { margin: 8px 0 0; }
+.rule { border: 0; border-top: 1px solid rgba(26, 31, 34, 0.09); margin: 0; }
+/* What to type, shown as typed */
+.say { display: inline-block; padding: 0 8px; margin: 0 1px; border-radius: 8px; background: var(--white); box-shadow: inset 0 0 0 1px rgba(26, 31, 34, 0.1); color: var(--ink); font-weight: 600; line-height: 26px; white-space: nowrap; }
+
+/* Try it on your phone */
+.test { margin-top: 36px; background: var(--white); border-radius: 24px; padding: 24px; }
+.test > p { margin: 6px 0 0; }
+.testrow { display: flex; gap: 20px; align-items: center; margin-top: 18px; }
+.qr { flex: none; width: 124px; height: 124px; }
+.qr img, .qr canvas { width: 124px !important; height: 124px !important; display: block; }
+.qr:empty { display: none; }
+.testlink { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.openphone { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 176px; padding: 0 26px; text-decoration: none; font-size: 17px; flex: none; }
+.test .url { font-size: 15px; line-height: 22px; overflow-wrap: anywhere; user-select: all; }
+.test .qrhint { font-size: 15px; line-height: 22px; }
+.platforms { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+.platform { background: var(--soft); border-radius: 16px; padding: 14px 16px; font-size: 16px; line-height: 25px; }
+.platform .pn { display: block; color: var(--ink); font-weight: 600; margin-bottom: 4px; }
+.test .after { margin-top: 16px; font-size: 16px; line-height: 25px; }
+@media (hover: none) { .qr, .qrhint { display: none; } }
+@media (max-width: 1000px) { .platforms { grid-template-columns: 1fr; } }
+
+/* While you try it: start again, remember items */
+.tryhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.again { flex: none; height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--white); color: var(--teal-d); font-weight: 600; font-size: 15px; }
+@media (hover: hover) { .again:hover { background: var(--tint); } }
+.toggle { display: flex; gap: 14px; align-items: flex-start; background: none; border: 0; padding: 0; margin-top: 14px; text-align: left; color: inherit; font-size: inherit; line-height: 25px; }
+.switch { flex: none; width: 46px; height: 28px; border-radius: 999px; background: var(--ink-4); position: relative; transition: background 150ms; margin-top: 0; }
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--white); transition: transform 150ms; }
 .toggle[aria-pressed="true"] .switch { background: var(--teal); }
 .toggle[aria-pressed="true"] .switch::after { transform: translateX(18px); }
-.toggle .t { font-weight: 600; display: block; }
-.toggle .s { color: var(--ink-2); font-size: 16px; line-height: 24px; display: block; margin-top: 2px; }
-.guide ol, .guide ul { margin: 0; padding-left: 22px; color: var(--ink-2); line-height: 27px; display: flex; flex-direction: column; gap: 8px; }
-.guide b { color: var(--ink); font-weight: 600; }
-.guide h3 { font-size: 18px; line-height: 24px; font-weight: 600; margin: 20px 0 10px; color: var(--ink); }
-.guide h3:first-of-type { margin-top: 4px; }
-.guide .why li { padding-left: 2px; }
-.test { background: var(--white); border-radius: 20px; padding: 20px 22px; color: var(--ink-2); }
-.test h2 { color: var(--ink); }
-.test p { margin: 0 0 12px; }
-.test h3 { margin-top: 18px; }
-.test ul { margin-bottom: 12px; }
-.testrow { display: flex; align-items: center; gap: 18px; margin: 4px 0 6px; }
-.testlink { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.openphone { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; min-height: 52px; font-size: 17px; }
-.test .url { font-size: 15px; line-height: 20px; color: var(--ink-2); overflow-wrap: anywhere; user-select: all; }
-.qr { flex: none; width: 116px; height: 116px; }
-.qr img, .qr canvas { width: 116px !important; height: 116px !important; display: block; }
-.qr:empty, .qr:empty + .qrhint { display: none; }
-.test .qrhint { font-size: 15px; line-height: 22px; }
-@media (hover: none) { .qr, .qrhint { display: none; } }
-.dec summary { list-style: none; display: flex; align-items: center; gap: 16px; cursor: pointer; background: var(--white); border-radius: 18px; padding: 16px 20px; }
+.toggle .t { display: block; color: var(--ink); font-weight: 600; }
+.toggle .s { display: block; color: var(--ink-2); font-size: 16px; }
+
+/* Also in the sketch */
+.plain { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.plain li { position: relative; padding-left: 20px; }
+.plain li::before { content: ""; position: absolute; left: 3px; top: 12px; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); opacity: 0.55; }
+
+/* Decisions: folded until asked for; each one reads decision, then reason */
+.dec summary { list-style: none; display: flex; align-items: center; gap: 16px; cursor: pointer; background: var(--white); border-radius: 20px; padding: 18px 22px; }
 .dec summary::-webkit-details-marker { display: none; }
 .dec summary > span:first-child { flex: 1; min-width: 0; }
-.dec .dt { display: block; font-size: 20px; line-height: 26px; font-weight: 600; color: var(--ink); }
+.dec .dt { display: block; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.2px; color: var(--ink); }
 .dec .ds { display: block; font-size: 16px; line-height: 24px; color: var(--ink-2); margin-top: 2px; }
 .dec .dc { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--tint); color: var(--teal-d); display: grid; place-items: center; transition: transform 160ms ease-out; }
 .dec[open] .dc { transform: rotate(180deg); }
 .dec summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 @media (hover: hover) { .dec summary:hover .dc { background: var(--tint-2); } }
-.dec .dcols { padding-top: 8px; }
 @media (prefers-reduced-motion: reduce) { .dec .dc { transition: none; } }
-.again { align-self: flex-start; height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--white); color: var(--teal-d); font-weight: 600; font-size: 16px; height: 44px; padding: 0 20px; }
+.dgroup { margin-top: 36px; }
+.dgroup h3 { font-size: 19px; line-height: 26px; font-weight: 600; color: var(--ink); margin: 0 0 4px; }
+.ditem { padding: 14px 0; border-top: 1px solid rgba(26, 31, 34, 0.09); }
+.dgroup h3 + .ditem { border-top: 0; }
+.ditem p { margin: 0; }
+.ditem .d { color: var(--ink); font-weight: 600; }
+.ditem .r { margin-top: 3px; }
 
 /* ---------- The phone ---------- */
 .phone { position: relative; flex: none; margin-top: 14px; }
@@ -134,29 +156,11 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible { outli
   .frame .s-down { left: -19.5px; top: 260px; height: 64px; }
   .frame .s-power { right: -19.5px; top: 210px; height: 100px; }
 }
-/* Wide screens: how to try it in two balanced columns on top (intro, switch and
-   "also here" on the left, the steps on the right), then the decisions below in
-   two columns, each group kept whole. */
-@media (min-width: 1240px) {
-  .guide { display: grid; width: auto; flex: 0 1 820px; column-gap: 44px; row-gap: 24px; align-items: start;
-    grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto 1fr auto;
-    grid-template-areas: "intro try" "test try" "ctrl try" "also try" "dec dec"; }
-  .g-test { grid-area: test; }
-  .g-intro { grid-area: intro; } .g-ctrl { grid-area: ctrl; } .g-try { grid-area: try; } .g-also { grid-area: also; }
-  .g-dec { grid-area: dec; margin-top: 8px; }
-  .g-dec .dcols { columns: 2; column-gap: 44px; }
-  .dgroup { break-inside: avoid; padding-top: 14px; }
-  .guide .dgroup h3 { margin-top: 0; }
-}
-@media (min-width: 1700px) {
-  .guide { flex-basis: 1040px; column-gap: 56px; }
-  .g-dec .dcols { column-gap: 56px; }
-}
 @media (max-width: 880px) {
   .page { flex-direction: column; align-items: stretch; gap: 24px; padding-block: 12px 32px; }
   .phone { order: -1; width: 100%; max-width: 480px; align-self: center; margin-top: 0; }
   .device { width: 100%; height: calc(100dvh - 24px); min-height: 620px; border-radius: 28px; box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgba(15, 19, 22, 0.12); }
-  .guide { width: auto; max-width: 480px; align-self: center; padding-top: 0; }
+  .guide { width: auto; min-width: 0; max-width: 560px; align-self: center; padding-top: 8px; }
 }
 
 .app { position: absolute; inset: 0; display: flex; flex-direction: column; }
@@ -457,134 +461,102 @@ button, [role="button"], input { touch-action: manipulation; }
 
 <div class="page">
   <aside class="guide" aria-label="About this preview">
-    <div class="g-intro">
-      <h1>Typed entry, reworked</h1>
-      <p class="lede">A working sketch of a new typed entry. The chip at the top says what happened, so a sale is never an expense just because no minus was typed. Each person picks how they like to type: the number pad first, or the keyboard first for people who need to write what it was before the number comes. Everything today's typed entry does is here too. Nothing you type is saved, and the people and amounts are made up.</p>
-    </div>
-    <section class="g-test test">
+    <h1>Typed entry, reworked</h1>
+    <p class="lede">A working sketch of a new typed entry. The chip at the top says what happened, so a sale is never an expense just because no minus was typed. Each person picks how they like to type: the number pad first, or the keyboard first for people who need to write what it was before the number comes. Nothing you type is saved, and the people and amounts are made up.</p>
+
+    <section class="test">
       <h2>Please test it on your phone</h2>
-      <p>It is made for a phone, and it only feels right in your hand. Open it on your phone:</p>
+      <p>It is made for a phone, and it only feels right in your hand.</p>
       <div class="testrow">
+        <div class="qr" id="qr" aria-label="QR code for the phone version"></div>
         <div class="testlink">
           <a class="btn primary openphone" href="https://vanlarruat.github.io/typed-entry/" target="_blank" rel="noopener">Open it</a>
           <span class="url">vanlarruat.github.io/typed-entry</span>
+          <span class="qrhint">On a computer: point your phone’s camera at the code.</span>
         </div>
-        <div class="qr" id="qr" aria-label="QR code for the phone version"></div>
       </div>
-      <p class="qrhint">On a computer: point your phone's camera at the code.</p>
-      <h3>Then put it on your home screen</h3>
-      <p>It opens full screen, like an app.</p>
-      <ul>
-        <li><b>iPhone (Safari):</b> tap the <b>menu button</b> beside the address (three lines), then <b>Share</b>. In the list, tap <b>Add to Home Screen</b>, then <b>Add</b>. On older iPhones, Share is the square with an arrow at the bottom.</li>
-        <li><b>Android (Chrome):</b> tap <b>⋮</b> at the top right, then <b>Add to home screen</b> (or <b>Install app</b>).</li>
-      </ul>
-      <p>Open it from the new icon. What you type stays on your phone only. To begin again, tap <b>Start again</b> on its first page.</p>
+      <div class="platforms">
+        <div class="platform"><span class="pn">iPhone, Safari</span>Tap the <b>menu button</b> beside the address (three lines), then <b>Share</b>, <b>Add to Home Screen</b>, <b>Add</b>. On older iPhones, Share is the square with an arrow at the bottom.</div>
+        <div class="platform"><span class="pn">Android, Chrome</span>Tap <b>⋮</b> at the top right, then <b>Add to home screen</b> (or <b>Install app</b>).</div>
+      </div>
+      <p class="after">It then opens full screen from its own icon, like an app. What you type stays on your phone only; <b>Start again</b> on its first page clears it.</p>
     </section>
-    <section class="g-ctrl">
-      <button class="again" id="again" style="margin-bottom:16px">Start again</button>
+
+    <section class="gsec">
+      <div class="tryhead"><h2>While you try it</h2><button class="again" id="again">Start again</button></div>
       <button class="toggle" id="remember" aria-pressed="true">
         <span class="switch" aria-hidden="true"></span>
         <span><span class="t">Remember items</span><span class="s">Write “transport”, “rent” or “ice” and the chip turns to Expense by itself, like last time. What you add is remembered too.</span></span>
       </button>
+    </section>
 
-    </section>
-    <section class="g-try">
-      <h2>Try this</h2>
-      <ol>
-        <li>Tap <b>+</b>. Type <b>40</b> on the pad, write <b>transport</b>, press <b>Add</b>. The chip turns to Expense by itself.</li>
-        <li>Type <b>200</b> and write <b>pl</b>: Ploy shows under the field, like a search. Tap the name. The chip says <b>They owe me</b>, and the pay-by day, the early price and what Ploy will owe are filled in.</li>
-        <li>Tap <b>Pay by</b> to change the day or the early price, and <b>Paid some?</b> to say part was paid now.</li>
-        <li>Type <b>300+150</b> for Ko Min to see the sum and the credit-limit warning.</li>
-        <li>Tap the small keyboard at the end of the field. Write <b>eggs 120</b> and press Enter: 120 goes up to the amount and the line is added. The calculator in the same place goes back to the pad.</li>
-        <li>Tap the <b>added</b> line above the pad to see, change or remove what you added.</li>
-        <li>Press <b>Review</b>, check the cards, save, then send Ploy's slip.</li>
-        <li>Tap <b>Add more</b>. Write <b>rent</b>, type <b>3000</b>, tap <b>Repeats?</b>, pick <b>Every month</b>. Save, then tap <b>See it on Today</b>.</li>
-      </ol>
-    </section>
-    <section class="g-also">
-      <h2>Also here, as in today's screen</h2>
-      <ul>
-        <li>The day at the top (tap <b>Today</b>), and the currency (tap <b>฿</b>).</li>
+    <section class="gsec">
+      <h2>Also in the sketch, as in today’s app</h2>
+      <ul class="plain">
+        <li>Change the day (tap <b>Today</b>) or the currency (tap <b>฿</b>).</li>
         <li>Hold <b>⌫</b> to clear the amount.</li>
-        <li>Loans: <b>I lent them</b> and <b>They lent me</b>, in the list behind the chip.</li>
+        <li>Loans are in the list behind the chip: <b>I lent them</b> and <b>They lent me</b>.</li>
         <li>A new name in <b>Who?</b> makes a new contact.</li>
         <li>The entry opens the way each person last used it: the pad (the first time) or the keyboard.</li>
       </ul>
     </section>
-    <section class="g-dec">
+
+    <section class="gsec">
       <details class="dec">
       <summary><span><span class="dt">Decisions so far, and why</span><span class="ds">30 decisions, each with its reason</span></span><span class="dc"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></span></summary>
-      <div class="dcols">
       <div class="dgroup">
-      <h3>Saying what happened</h3>
-      <ul class="why">
-        <li><b>The chip at the top says what happened; nothing is guessed from a minus sign.</b> People never type signs, so expenses were saved as sales.</li>
-        <li><b>One chip, not pills or two add buttons.</b> One control is enough, and it stays on the kind used last, so a run of sales or expenses needs no taps.</li>
-        <li><b>The chip's words carry no name</b> (“They owe me”, not “Ploy owes me”). Names can be long and did not fit. The list behind the chip does use the name.</li>
-        <li><b>The chip is small: 36 tall with a small arrow.</b> The bigger one was too heavy for the top of the screen.</li>
-        <li><b>Remembered words change the chip where you can see it.</b> “Transport” turns it to Expense with a short tint, never silently.</li>
-        <li><b>The list behind the chip is grouped: Paid now, With {name}, Loans.</b> The common kinds come first; loans stay out of the way.</li>
-      </ul>
+        <h3>Saying what happened</h3>
+        <div class="ditem"><p class="d">The chip at the top says what happened.</p><p class="r">Nothing is guessed from a minus sign. People never type signs, so expenses were saved as sales.</p></div>
+        <div class="ditem"><p class="d">One chip, not pills or two add buttons.</p><p class="r">One control is enough, and it stays on the kind used last, so a run of sales or expenses needs no taps.</p></div>
+        <div class="ditem"><p class="d">The chip’s words carry no name.</p><p class="r">“They owe me”, not “Ploy owes me”: names can be long and did not fit. The list behind the chip does use the name.</p></div>
+        <div class="ditem"><p class="d">The chip is small: 36 tall, with a small arrow.</p><p class="r">The bigger one was too heavy for the top of the screen.</p></div>
+        <div class="ditem"><p class="d">Remembered words change the chip where you can see it.</p><p class="r">“Transport” turns it to Expense with a short tint, never silently.</p></div>
+        <div class="ditem"><p class="d">The list behind the chip is grouped: Paid now, With {name}, Loans.</p><p class="r">The common kinds come first; loans stay out of the way.</p></div>
       </div>
       <div class="dgroup">
-      <h3>Who and what</h3>
-      <ul class="why">
-        <li><b>Who and what share one field, with the person as a small tag.</b> One box instead of two keeps the screen calm.</li>
-        <li><b>Picking a person makes it “They owe me”, never “I owe them”.</b> With a customer it is usually a sale on credit. Taking the person off brings back the kind from before.</li>
-        <li><b>Names show under the field like a search,</b> with what each person owes. Only a tap picks; picking takes the name out of the words.</li>
-        <li><b>A person stays on the line after Add.</b> Several things for the same customer need no new pick.</li>
-      </ul>
+        <h3>Who and what</h3>
+        <div class="ditem"><p class="d">Who and what share one field, with the person as a small tag.</p><p class="r">One box instead of two keeps the screen calm.</p></div>
+        <div class="ditem"><p class="d">Picking a person makes it “They owe me”, never “I owe them”.</p><p class="r">With a customer it is usually a sale on credit. Taking the person off brings back the kind from before.</p></div>
+        <div class="ditem"><p class="d">Names show under the field, like a search.</p><p class="r">Each with what they owe. Only a tap picks, and picking takes the name out of the words.</p></div>
+        <div class="ditem"><p class="d">A person stays on the line after Add.</p><p class="r">Several things for the same customer need no new pick.</p></div>
       </div>
       <div class="dgroup">
-      <h3>The amount and the keys</h3>
-      <ul class="why">
-        <li><b>16 keys, not 20: no C, ÷, brackets or =.</b> Holding ⌫ clears, Add works out a sum by itself, and shop sums are adding, taking away and times. Four rows keep the keys big.</li>
-        <li><b>A 000 key.</b> Big amounts (kyat, shillings) are quicker.</li>
-        <li><b>No colour on the pad: plain numbers, no tiles.</b> The screen was too busy. Colour is kept for what means something: teal for money in and the sum keys, amber for warnings.</li>
-        <li><b>Two grounds: white for what you write, grey for the keys and buttons.</b> It shows where to look and where to press.</li>
-        <li><b>A long amount gets smaller to fit,</b> and money is always shown exact, never rounded or written as “k”.</li>
-      </ul>
+        <h3>The amount and the keys</h3>
+        <div class="ditem"><p class="d">16 keys, not 20: no C, ÷, brackets or =.</p><p class="r">Holding ⌫ clears, Add works out a sum by itself, and shop sums are adding, taking away and times. Four rows keep the keys big.</p></div>
+        <div class="ditem"><p class="d">A 000 key.</p><p class="r">Big amounts (kyat, shillings) are quicker.</p></div>
+        <div class="ditem"><p class="d">No colour on the pad: plain numbers, no tiles.</p><p class="r">The screen was too busy. Colour is kept for what means something: teal for money in and the sum keys, amber for warnings.</p></div>
+        <div class="ditem"><p class="d">Two grounds: white for what you write, grey for the keys and buttons.</p><p class="r">It shows where to look and where to press.</p></div>
+        <div class="ditem"><p class="d">A long amount gets smaller to fit.</p><p class="r">And money is always shown exact, never rounded or written as “k”.</p></div>
       </div>
       <div class="dgroup">
-      <h3>Pad first or keyboard first</h3>
-      <ul class="why">
-        <li><b>Pad first or keyboard first is each person's choice, and the entry remembers it.</b> Pad first is the default.</li>
-        <li><b>Keyboard first is for people who can't start with the number.</b> For some, the amount doesn't come until they have written what it was: they think “rice”, then “200”. I asked my sisters, and that is how they work: the number won't come first unless they type the words first. Brains are different, so the entry doesn't force one order.</li>
-        <li><b>They are not alone:</b> in DayTwo's own records, people write words with almost every cash sale (96%), and when they type freely, the words come first 85% of the time (“rice 200”, not “200 rice”).</li>
-        <li><b>Keyboard first: the number in the words goes to the amount</b> (“rice 200”), the last number wins (“rice 5 kg 200” is 200), Enter adds and the keyboard stays. With the pad, a number in the words stays a word, as in today's app.</li>
-      </ul>
+        <h3>Pad first or keyboard first</h3>
+        <div class="ditem"><p class="d">Each person chooses, and the entry remembers it.</p><p class="r">Pad first is the default.</p></div>
+        <div class="ditem"><p class="d">Keyboard first is for people who can’t start with the number.</p><p class="r">For some, the amount doesn’t come until they have written what it was: they think “rice”, then “200”. I asked my sisters, and that is how they work: the number won’t come first unless they type the words first. Brains are different, so the entry doesn’t force one order.</p></div>
+        <div class="ditem"><p class="d">They are not alone.</p><p class="r">In DayTwo’s own records, people write words with almost every cash sale (96%), and when they type freely, the words come first 85% of the time (“rice 200”, not “200 rice”).</p></div>
+        <div class="ditem"><p class="d">In keyboard first, the number in the words goes to the amount.</p><p class="r">“rice 200” puts 200 in the amount, the last number wins (“rice 5 kg 200” is 200), and Enter adds while the keyboard stays. With the pad, a number in the words stays a word, as in today’s app.</p></div>
       </div>
       <div class="dgroup">
-      <h3>What you added</h3>
-      <ul class="why">
-        <li><b>One slim line above the pad: “3 added · Just added: …”.</b> “3 added” alone read like a total, so it says what was just added.</li>
-        <li><b>It opens a sheet; the pad never moves.</b> Opening the list over half the screen was turned down, and so was moving the line to the top.</li>
-      </ul>
+        <h3>What you added</h3>
+        <div class="ditem"><p class="d">One slim line above the pad: “3 added · Just added: …”.</p><p class="r">“3 added” alone read like a total, so it says what was just added.</p></div>
+        <div class="ditem"><p class="d">It opens a sheet; the pad never moves.</p><p class="r">Opening the list over half the screen was turned down, and so was moving the line to the top.</p></div>
       </div>
       <div class="dgroup">
-      <h3>Credit details</h3>
-      <ul class="why">
-        <li><b>Pay by, Paid some? and Repeats? are quiet teal lines, not boxes.</b> The screen was too tight and busy.</li>
-        <li><b>The pay-by day and the early price come from the person</b> (or the usual terms), already filled in.</li>
-        <li><b>Paid some? from a person's card pays the old debt first,</b> the way people settle.</li>
-        <li><b>Over the limit shows as amber words in the “After saving” line,</b> not a box.</li>
-      </ul>
+        <h3>Credit details</h3>
+        <div class="ditem"><p class="d">Pay by, Paid some? and Repeats? are quiet teal lines, not boxes.</p><p class="r">The screen was too tight and busy.</p></div>
+        <div class="ditem"><p class="d">The pay-by day and the early price come from the person.</p><p class="r">Or from the usual terms, already filled in.</p></div>
+        <div class="ditem"><p class="d">Paid some? from a person’s card pays the old debt first.</p><p class="r">That is the way people settle.</p></div>
+        <div class="ditem"><p class="d">Over the limit shows as amber words in the “After saving” line.</p><p class="r">Not a box: the screen was too busy.</p></div>
       </div>
       <div class="dgroup">
-      <h3>Repeats</h3>
-      <ul class="why">
-        <li><b>A repeat is a reminder that asks on the day, never a line that saves itself.</b> Amounts change, and some months it does not happen.</li>
-        <li><b>Only for expenses and lines with a person, not sales.</b> Rent, a supplier, a regular customer.</li>
-      </ul>
+        <h3>Repeats</h3>
+        <div class="ditem"><p class="d">A repeat is a reminder that asks on the day.</p><p class="r">Never a line that saves itself: amounts change, and some months it does not happen.</p></div>
+        <div class="ditem"><p class="d">Only for expenses and lines with a person, not sales.</p><p class="r">Rent, a supplier, a regular customer.</p></div>
       </div>
       <div class="dgroup">
-      <h3>Look</h3>
-      <ul class="why">
-        <li><b>The day turns amber when it is not today,</b> so an old date is never missed.</li>
-        <li><b>Icons are the app's own (Phosphor), and each kind wears the same icon as on the Records screen:</b> sale and expense trend lines, a card for credit, round arrows for paid back, coins in a hand for loans.</li>
-        <li><b>Everything today's typed entry does stays:</b> the day, the currency, sums, loans, new contacts, the person cards on Review, Saved and slips.</li>
-      </ul>
-      </div>
+        <h3>Look</h3>
+        <div class="ditem"><p class="d">The day turns amber when it is not today.</p><p class="r">So an old date is never missed.</p></div>
+        <div class="ditem"><p class="d">The app’s own icons.</p><p class="r">Phosphor, and each kind wears the same icon as on the Records screen: trend lines for sales and expenses, a card for credit, round arrows for paid back, coins in a hand for loans.</p></div>
+        <div class="ditem"><p class="d">Everything today’s typed entry does stays.</p><p class="r">The day, the currency, sums, loans, new contacts, the person cards on Review, Saved and slips.</p></div>
       </div>
       </details>
     </section>
