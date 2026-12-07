@@ -72,6 +72,20 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible { outli
 .guide h3 { font-size: 18px; line-height: 24px; font-weight: 600; margin: 20px 0 10px; color: var(--ink); }
 .guide h3:first-of-type { margin-top: 4px; }
 .guide .why li { padding-left: 2px; }
+.test { background: var(--white); border-radius: 20px; padding: 20px 22px; color: var(--ink-2); }
+.test h2 { color: var(--ink); }
+.test p { margin: 0 0 12px; }
+.test h3 { margin-top: 18px; }
+.test ul { margin-bottom: 12px; }
+.testrow { display: flex; align-items: center; gap: 18px; margin: 4px 0 6px; }
+.testlink { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.openphone { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; min-height: 52px; font-size: 17px; }
+.test .url { font-size: 15px; line-height: 20px; color: var(--ink-2); overflow-wrap: anywhere; user-select: all; }
+.qr { flex: none; width: 116px; height: 116px; }
+.qr img, .qr canvas { width: 116px !important; height: 116px !important; display: block; }
+.qr:empty, .qr:empty + .qrhint { display: none; }
+.test .qrhint { font-size: 15px; line-height: 22px; }
+@media (hover: none) { .qr, .qrhint { display: none; } }
 .dec summary { list-style: none; display: flex; align-items: center; gap: 16px; cursor: pointer; background: var(--white); border-radius: 18px; padding: 16px 20px; }
 .dec summary::-webkit-details-marker { display: none; }
 .dec summary > span:first-child { flex: 1; min-width: 0; }
@@ -125,8 +139,9 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible { outli
    two columns, each group kept whole. */
 @media (min-width: 1240px) {
   .guide { display: grid; width: auto; flex: 0 1 820px; column-gap: 44px; row-gap: 24px; align-items: start;
-    grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr auto;
-    grid-template-areas: "intro try" "ctrl try" "also try" "dec dec"; }
+    grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto 1fr auto;
+    grid-template-areas: "intro try" "test try" "ctrl try" "also try" "dec dec"; }
+  .g-test { grid-area: test; }
   .g-intro { grid-area: intro; } .g-ctrl { grid-area: ctrl; } .g-try { grid-area: try; } .g-also { grid-area: also; }
   .g-dec { grid-area: dec; margin-top: 8px; }
   .g-dec .dcols { columns: 2; column-gap: 44px; }
@@ -446,6 +461,25 @@ button, [role="button"], input { touch-action: manipulation; }
       <h1>Typed entry, reworked</h1>
       <p class="lede">A working sketch of a new typed entry. The chip at the top says what happened, so a sale is never an expense just because no minus was typed. Each person picks how they like to type: the number pad first, or the keyboard first for people who need to write what it was before the number comes. Everything today's typed entry does is here too. Nothing you type is saved, and the people and amounts are made up.</p>
     </div>
+    <section class="g-test test">
+      <h2>Please test it on your phone</h2>
+      <p>It is made for a phone, and it only feels right in your hand. Open it on your phone:</p>
+      <div class="testrow">
+        <div class="testlink">
+          <a class="btn primary openphone" href="https://vanlarruat.github.io/typed-entry/" target="_blank" rel="noopener">Open it</a>
+          <span class="url">vanlarruat.github.io/typed-entry</span>
+        </div>
+        <div class="qr" id="qr" aria-label="QR code for the phone version"></div>
+      </div>
+      <p class="qrhint">On a computer: point your phone's camera at the code.</p>
+      <h3>Then put it on your home screen</h3>
+      <p>It opens full screen, like an app.</p>
+      <ul>
+        <li><b>iPhone (Safari):</b> tap <b>Share</b> (the square with an arrow), then <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+        <li><b>Android (Chrome):</b> tap <b>⋮</b> at the top right, then <b>Add to home screen</b> (or <b>Install app</b>).</li>
+      </ul>
+      <p>Open it from the new icon. What you type stays on your phone only. To begin again, tap <b>Start again</b> on its first page.</p>
+    </section>
     <section class="g-ctrl">
       <button class="again" id="again" style="margin-bottom:16px">Start again</button>
       <button class="toggle" id="remember" aria-pressed="true">
@@ -1830,5 +1864,17 @@ button, [role="button"], input { touch-action: manipulation; }
   document.getElementById('again').addEventListener('click', function () { fresh(); syncGuide(); render(); });
 
   fresh(); syncGuide(); render();
+
+  // A QR code for the phone version, on a computer only (qrcodejs from cdnjs).
+  (function () {
+    var box = document.getElementById('qr');
+    if (!box || getComputedStyle(document.querySelector('.guide')).display === 'none') return;
+    var sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+    sc.onload = function () {
+      try { new window.QRCode(box, { text: 'https://vanlarruat.github.io/typed-entry/', width: 232, height: 232, colorDark: '#1A1F22', colorLight: '#FFFFFF', correctLevel: window.QRCode.CorrectLevel.M }); box.removeAttribute('title'); } catch (e) {}
+    };
+    document.head.appendChild(sc);
+  })();
 })();
 </script>
