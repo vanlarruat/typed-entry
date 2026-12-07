@@ -1,0 +1,1834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Typed entry">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Typed Entry Rework</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a working phone beside a short guide. The phone copies DayTwo's own
+   look (brand teal, white, Inter, soft grey keys). One light theme on purpose:
+   it previews the app as it looks today. */
+:root {
+  color-scheme: light;
+  --teal: #005E77;
+  --teal-d: #004F64;
+  --tint: #E6F0F3;
+  --tint-2: #CCE2E8;
+  --aqua: rgba(20, 219, 219, 0.5);
+  --ink: #1A1F22;
+  --ink-2: #5B656C;
+  --ink-3: #7C868D;
+  --ink-4: #A7AFB5;
+  --line: #E8EBED;
+  --soft: #F1F3F4;
+  --white: #FFFFFF;
+  --ground: #E9EEF0;
+  --deck: #F2F4F5;
+  --amber-bg: #FFF5E0;
+  --amber: #8A5300;
+  --veil: rgba(15, 19, 22, 0.38);
+  --font: Inter, 'Noto Sans Myanmar', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+html, body { height: 100%; }
+body { background: var(--ground); color: var(--ink); font-family: var(--font); font-size: 15px; -webkit-font-smoothing: antialiased; }
+button { font-family: var(--font); cursor: pointer; }
+button:focus-visible, input:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+.page {
+  min-height: 100%; box-sizing: border-box;
+  display: flex; gap: 48px; justify-content: center; align-items: flex-start;
+  padding-block: 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- The guide ---------- */
+.guide { width: 380px; flex: none; display: flex; flex-direction: column; gap: 28px; padding-top: 16px; font-size: 17px; line-height: 27px; }
+.guide h1 { font-size: 34px; line-height: 40px; font-weight: 600; margin: 0; letter-spacing: -0.4px; text-wrap: balance; }
+.guide .lede { margin: 12px 0 0; color: var(--ink-2); line-height: 27px; }
+.guide h2 { font-size: 20px; line-height: 26px; font-weight: 600; margin: 0 0 12px; }
+.toggle { display: flex; gap: 14px; align-items: flex-start; background: none; border: 0; padding: 0; text-align: left; color: inherit; font-size: inherit; line-height: 24px; }
+.switch { flex: none; width: 46px; height: 28px; border-radius: 999px; background: var(--ink-4); position: relative; transition: background 150ms; margin-top: 2px; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--white); transition: transform 150ms; }
+.toggle[aria-pressed="true"] .switch { background: var(--teal); }
+.toggle[aria-pressed="true"] .switch::after { transform: translateX(18px); }
+.toggle .t { font-weight: 600; display: block; }
+.toggle .s { color: var(--ink-2); font-size: 16px; line-height: 24px; display: block; margin-top: 2px; }
+.guide ol, .guide ul { margin: 0; padding-left: 22px; color: var(--ink-2); line-height: 27px; display: flex; flex-direction: column; gap: 8px; }
+.guide b { color: var(--ink); font-weight: 600; }
+.guide h3 { font-size: 18px; line-height: 24px; font-weight: 600; margin: 20px 0 10px; color: var(--ink); }
+.guide h3:first-of-type { margin-top: 4px; }
+.guide .why li { padding-left: 2px; }
+.dec summary { list-style: none; display: flex; align-items: center; gap: 16px; cursor: pointer; background: var(--white); border-radius: 18px; padding: 16px 20px; }
+.dec summary::-webkit-details-marker { display: none; }
+.dec summary > span:first-child { flex: 1; min-width: 0; }
+.dec .dt { display: block; font-size: 20px; line-height: 26px; font-weight: 600; color: var(--ink); }
+.dec .ds { display: block; font-size: 16px; line-height: 24px; color: var(--ink-2); margin-top: 2px; }
+.dec .dc { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--tint); color: var(--teal-d); display: grid; place-items: center; transition: transform 160ms ease-out; }
+.dec[open] .dc { transform: rotate(180deg); }
+.dec summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+@media (hover: hover) { .dec summary:hover .dc { background: var(--tint-2); } }
+.dec .dcols { padding-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .dec .dc { transition: none; } }
+.again { align-self: flex-start; height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--white); color: var(--teal-d); font-weight: 600; font-size: 16px; height: 44px; padding: 0 20px; }
+
+/* ---------- The phone ---------- */
+.phone { position: relative; flex: none; margin-top: 14px; }
+.device {
+  width: 390px; height: min(844px, calc(100dvh - 92px)); min-height: 680px;
+  background: var(--white); border-radius: 46px; overflow: hidden; position: relative;
+  box-shadow: 0 0 0 10px var(--ink), 0 30px 70px rgba(15, 19, 22, 0.28);
+}
+/* The frame's own parts (status bar, island, home bar, side buttons) show only in the frame. */
+.chrome { display: none; }
+@media (min-width: 881px) {
+  /* A phone of today: thin black glass edge, a titanium band, the island, side buttons. */
+  .frame .device {
+    border-radius: 56px;
+    box-shadow:
+      0 0 0 11px #0B0D0E,
+      0 0 0 12.5px #3B4045,
+      0 0 0 14px #9AA0A6,
+      0 0 0 15.5px #4A4F55,
+      0 50px 90px -24px rgba(15, 19, 22, 0.42),
+      0 22px 40px -20px rgba(15, 19, 22, 0.32);
+  }
+  .phone { position: sticky; top: 30px; align-self: flex-start; }
+  .frame .app { padding-top: 50px; }
+  .frame .app .top { padding-top: 10px; }
+  .frame .statusbar { display: flex; position: absolute; inset: 0 0 auto; height: 50px; z-index: 20; pointer-events: none; align-items: center; justify-content: space-between; padding: 4px 30px 0 46px; color: var(--ink); font-weight: 600; font-size: 16px; letter-spacing: -0.2px; font-variant-numeric: tabular-nums; }
+  .frame .statusbar .icons { display: flex; align-items: center; gap: 6px; }
+  .frame .island { display: block; position: absolute; top: 11px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; z-index: 21; pointer-events: none; }
+  .frame .homebar { display: block; position: absolute; bottom: 8px; left: 50%; width: 136px; height: 5px; margin-left: -68px; border-radius: 3px; background: var(--ink); z-index: 20; pointer-events: none; }
+  .frame .side { display: block; position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #6E747A, #3B4045); }
+  .frame .side.r { background: linear-gradient(90deg, #3B4045, #6E747A); }
+  .frame .s-action { left: -19.5px; top: 120px; height: 34px; }
+  .frame .s-up { left: -19.5px; top: 182px; height: 64px; }
+  .frame .s-down { left: -19.5px; top: 260px; height: 64px; }
+  .frame .s-power { right: -19.5px; top: 210px; height: 100px; }
+}
+/* Wide screens: how to try it in two balanced columns on top (intro, switch and
+   "also here" on the left, the steps on the right), then the decisions below in
+   two columns, each group kept whole. */
+@media (min-width: 1240px) {
+  .guide { display: grid; width: auto; flex: 0 1 820px; column-gap: 44px; row-gap: 24px; align-items: start;
+    grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr auto;
+    grid-template-areas: "intro try" "ctrl try" "also try" "dec dec"; }
+  .g-intro { grid-area: intro; } .g-ctrl { grid-area: ctrl; } .g-try { grid-area: try; } .g-also { grid-area: also; }
+  .g-dec { grid-area: dec; margin-top: 8px; }
+  .g-dec .dcols { columns: 2; column-gap: 44px; }
+  .dgroup { break-inside: avoid; padding-top: 14px; }
+  .guide .dgroup h3 { margin-top: 0; }
+}
+@media (min-width: 1700px) {
+  .guide { flex-basis: 1040px; column-gap: 56px; }
+  .g-dec .dcols { column-gap: 56px; }
+}
+@media (max-width: 880px) {
+  .page { flex-direction: column; align-items: stretch; gap: 24px; padding-block: 12px 32px; }
+  .phone { order: -1; width: 100%; max-width: 480px; align-self: center; margin-top: 0; }
+  .device { width: 100%; height: calc(100dvh - 24px); min-height: 620px; border-radius: 28px; box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgba(15, 19, 22, 0.12); }
+  .guide { width: auto; max-width: 480px; align-self: center; padding-top: 0; }
+}
+
+.app { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.top { display: flex; align-items: center; gap: 10px; padding: 24px 20px 8px; min-height: 40px; }
+.top h1 { font-size: 21px; line-height: 28px; font-weight: 600; margin: 0; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.round { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--tint); color: var(--ink); display: grid; place-items: center; flex: none; }
+.daychip { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; border: 0; background: var(--soft); color: var(--ink); font-weight: 500; font-size: 14px; }
+.daychip.past { background: var(--amber-bg); color: var(--amber); font-weight: 600; }
+.body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 20px 6px; display: flex; flex-direction: column; gap: 18px; }
+.grow { flex: 1; }
+.top .kchip { min-width: 0; max-width: calc(100% - 150px); }
+.kchip .kt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+/* Pay by and paid now, as one quiet line of teal words */
+.qline { display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin-top: -8px; }
+.qline svg { color: var(--teal); width: 18px; height: 18px; flex: none; }
+.qline button { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; padding: 5px 0; font-weight: 600; font-size: 15px; line-height: 20px; color: var(--teal-d); text-align: left; }
+.note .over { color: var(--amber); font-weight: 600; }
+/* Redesign (7 Dec): two grounds. White on top is the line being written;
+   the grey deck at the bottom is the instrument: what was added, the pad, the buttons. */
+.round.plain { background: transparent; color: var(--ink-2); width: 36px; height: 36px; margin-left: -8px; }
+.daychip { background: transparent; color: var(--ink-2); padding: 0 4px 0 8px; }
+.daychip.past { background: var(--amber-bg); color: var(--amber); padding: 0 12px; }
+.top .kchip { min-height: 36px; padding: 0 12px 0 10px; gap: 6px; font-size: 15px; }
+.kchip .kic { display: grid; place-items: center; flex: none; color: inherit; }
+.kchip .kic svg { width: 16px; height: 16px; }
+.kchip > svg { width: 14px; height: 14px; }
+.top .kchip { max-width: calc(100% - 118px); }
+.amount { gap: 4px; align-items: flex-start; }
+.curbtn { font-size: 28px; font-weight: 500; opacity: 0.55; margin-top: 12px; }
+.curbtn svg { width: 12px; height: 12px; }
+.amount .num { font-size: 64px; line-height: 72px; letter-spacing: -2px; }
+.entry { display: flex; align-items: center; gap: 6px; background: var(--soft); border-radius: 18px; padding: 6px; min-height: 52px; box-sizing: border-box; }
+.entry:focus-within { box-shadow: inset 0 0 0 2px var(--tint-2); }
+.tok { flex: none; max-width: 55%; height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 8px 0 4px; border: 0; border-radius: 999px; background: var(--white); color: var(--ink); font-weight: 600; font-size: 15px; box-shadow: 0 1px 2px rgba(15, 19, 22, 0.08); }
+.tok.empty { padding: 0 14px 0 10px; color: var(--ink-2); font-weight: 500; }
+.tok .av { width: 32px; height: 32px; font-size: 13px; }
+.tok .tn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tok .xs { color: var(--ink-3); display: grid; place-items: center; width: 24px; height: 24px; flex: none; }
+.entry .what { height: 40px; border-bottom: 0; padding: 0 8px; }
+.deck { background: var(--deck); display: flex; flex-direction: column; }
+.deck .lslim { margin-top: 0; padding: 14px 20px 6px; border-radius: 0; box-sizing: border-box; }
+.deck .lslim .chev { transform: rotate(180deg); }
+.deck .key:active { background: var(--line); }
+/* "3 added", one slim line resting just above the pad */
+.lslim { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px 0 2px; width: 100%; cursor: pointer; font-size: 14px; line-height: 20px; border-radius: 10px; }
+.lslim .lt2 { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-3); }
+.lslim .n { color: var(--ink); font-weight: 600; }
+.lslim .jl { color: var(--teal-d); font-weight: 600; }
+.lslim .chev { color: var(--ink-3); display: grid; place-items: center; transition: transform 150ms; flex: none; }
+.lslim[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+/* What happened */
+.kchip { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px 8px 16px; box-sizing: border-box; border-radius: 999px; border: 0; background: var(--tint); color: var(--teal-d); font-weight: 600; font-size: 15px; line-height: 20px; text-align: left; }
+.kchip.out { background: var(--soft); color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
+
+/* The amount */
+.amtwrap { display: flex; flex-direction: column; gap: 2px; }
+.amount { display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.curbtn { display: inline-flex; align-items: baseline; gap: 2px; border: 0; background: none; padding: 0; color: inherit; font-size: 38px; font-weight: 600; }
+.curbtn svg { align-self: center; color: var(--ink-3); }
+.amount .num { font-size: 56px; line-height: 62px; font-weight: 600; letter-spacing: -1.5px; border: 0; background: none; padding: 0; color: inherit; font-family: var(--font); }
+.amount.in { color: var(--teal); }
+.amount.empty { color: var(--ink-4); }
+.expr { font-size: 15px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* Keyboard first: a stand-in for the app's Today, so the + tap can open the keyboard */
+.start { justify-content: center; align-items: center; text-align: center; gap: 10px; }
+.start .big { font-size: 22px; line-height: 28px; }
+.start .sub { max-width: 280px; }
+.startbar { display: flex; justify-content: center; padding: 12px 20px 28px; }
+.restart { flex: none; height: 40px; padding: 0 4px; border: 0; background: none; color: var(--teal-d); font-weight: 600; font-size: 15px; }
+.fabplus { width: 64px; height: 64px; border-radius: 50%; border: 0; background: var(--teal); color: var(--white); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0, 94, 119, 0.28); }
+.fabplus svg { width: 28px; height: 28px; }
+
+/* Names the words could be: search results under the field, while typing in it */
+.entrywrap { display: flex; flex-direction: column; }
+.modebtn { flex: none; width: 40px; height: 40px; margin-left: auto; border-radius: 50%; border: 0; background: transparent; color: var(--ink-2); display: grid; place-items: center; }
+.modebtn:active { background: var(--line); }
+@media (hover: hover) { .modebtn:hover { background: var(--line); } }
+.sres { display: none; flex-direction: column; padding-top: 6px; }
+.entrywrap.open .sres { display: flex; }
+.sopt { padding: 8px; min-height: 56px; border-radius: 14px; }
+.sopt .av { width: 36px; height: 36px; font-size: 14px; }
+.sopt .t { font-weight: 500; }
+.sopt .hit { color: var(--teal-d); font-weight: 700; }
+.what { flex: 1; min-width: 0; height: 48px; border: 0; border-bottom: 1.5px solid var(--line); border-radius: 0; font: 400 16px var(--font); color: var(--ink); background: transparent; outline: none; padding: 0 2px; }
+.what:focus { border-bottom-color: var(--teal); }
+.what::placeholder { color: var(--ink-3); }
+
+/* Pay by, early price, paid now: one teal block */
+.terms { background: var(--tint); border-radius: 16px; padding: 2px 4px; display: flex; flex-direction: column; }
+.trow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; background: none; width: 100%; text-align: left; color: var(--teal-d); border-radius: 12px; }
+.trow + .trow { border-top: 1px solid var(--tint-2); border-radius: 0 0 12px 12px; }
+.trow .lt .t { font-weight: 600; font-size: 15px; line-height: 20px; color: var(--teal-d); }
+.trow .lt .s { font-size: 13px; line-height: 18px; color: var(--teal); white-space: normal; }
+.trow svg { flex: none; }
+.note { font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.note b { color: var(--ink); font-weight: 600; }
+.note.guess { color: var(--teal-d); }
+.warn { background: var(--amber-bg); color: var(--amber); border-radius: 14px; padding: 10px 14px; font-size: 14px; line-height: 20px; }
+.warn b { font-weight: 600; }
+
+/* Added lines */
+.line { box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 9px 10px; margin: 0 -10px; border-radius: 14px; border: 0; background: none; width: calc(100% + 20px); text-align: left; color: inherit; cursor: pointer; }
+.line.editing { background: var(--tint); }
+.ic { width: 38px; height: 38px; border-radius: 50%; background: var(--tint); color: var(--teal); display: grid; place-items: center; flex: none; }
+.ic.out { background: var(--soft); color: var(--ink); }
+.lt { flex: 1; min-width: 0; }
+.lt .t, .lt .s { display: block; }
+.lt .t { font-weight: 600; font-size: 15px; line-height: 20px; }
+.lt .s { font-size: 13px; line-height: 18px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.la { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.la.in { color: var(--teal); }
+.la small { display: block; font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.x { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-4); flex: none; }
+
+/* The app's calculator pad */
+/* A light pad: plain numbers on white, no tiles */
+.pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px 8px; padding: 2px 20px 0; }
+.key { height: 52px; border: 0; border-radius: 14px; background: transparent; font-size: 26px; font-weight: 400; color: var(--ink); display: grid; place-items: center; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.key.op { font-size: 28px; }
+.key.op { color: var(--teal); }
+.key.eq { background: var(--tint); color: var(--teal); }
+.key.clr { color: var(--amber); }
+.key:active { background: var(--soft); }
+.pad3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pad3 .key { height: 48px; }
+.actions { display: flex; gap: 10px; padding: 10px 20px 22px; }
+.btn { flex: 1; min-height: 52px; padding: 6px 12px; border-radius: 999px; border: 0; font-weight: 600; font-size: 16px; line-height: 20px; }
+.btn.primary { background: var(--teal); color: var(--white); }
+.btn.soft { background: var(--tint); color: var(--teal-d); }
+.btn.dark { background: var(--ink); color: var(--white); }
+.btn.grey { background: var(--soft); color: var(--ink); }
+.btn.small { min-height: 38px; flex: none; padding: 0 16px; font-size: 14px; }
+.btn:disabled { opacity: 0.38; cursor: default; }
+
+/* Sheets: square top, title and × (the app's one sheet look) */
+.scrim { position: absolute; inset: 0; background: var(--veil); display: flex; align-items: flex-end; z-index: 5; }
+.sheet { background: var(--white); width: 100%; max-height: 88%; display: flex; flex-direction: column; padding-bottom: 18px; }
+.sheet header { display: flex; align-items: center; gap: 12px; padding: 20px 20px 6px; }
+.sheet h2 { font-size: 20px; line-height: 26px; font-weight: 600; margin: 0; flex: 1; }
+.sheet .list { overflow-y: auto; padding: 0 20px; display: flex; flex-direction: column; }
+.sheet .form { overflow-y: auto; padding: 4px 20px 0; display: flex; flex-direction: column; gap: 14px; }
+.grp { font-size: 13px; color: var(--ink-3); font-weight: 500; padding: 14px 0 2px; }
+.opt { display: flex; align-items: center; gap: 12px; padding: 9px 0; width: 100%; border: 0; background: none; text-align: left; color: inherit; }
+.opt .t { font-weight: 600; font-size: 15px; line-height: 20px; display: block; }
+.opt .s { font-size: 13px; line-height: 18px; color: var(--ink-3); display: block; }
+.opt .tick { margin-left: auto; color: var(--teal); flex: none; }
+.av { width: 38px; height: 38px; border-radius: 50%; background: var(--teal); color: var(--white); display: grid; place-items: center; font-weight: 600; font-size: 15px; flex: none; }
+.av.add { background: var(--tint); color: var(--teal); }
+.av.none { background: var(--soft); color: var(--ink-2); }
+.search { display: flex; align-items: center; gap: 8px; margin: 6px 20px 4px; height: 46px; padding: 0 14px; border-radius: 999px; background: var(--soft); color: var(--ink-3); }
+.search input { flex: 1; min-width: 0; border: 0; background: transparent; font: 400 16px var(--font); color: var(--ink); outline: none; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 13px; color: var(--ink-3); font-weight: 500; }
+.field input { height: 48px; border: 0; border-radius: 14px; background: var(--soft); padding: 0 14px; font: 400 16px var(--font); color: var(--ink); outline: none; }
+.big { font-size: 30px; line-height: 36px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+.sub { font-size: 14px; line-height: 20px; color: var(--ink-2); margin-top: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { height: 38px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--soft); color: var(--ink); font-weight: 500; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.chip.on { background: var(--teal); color: var(--white); font-weight: 600; }
+.lab { font-size: 13px; color: var(--ink-3); font-weight: 500; margin-bottom: -6px; }
+.prow { display: flex; align-items: center; gap: 12px; padding: 10px 0; border: 0; background: none; width: 100%; text-align: left; color: inherit; }
+.prow .ic { width: 40px; height: 40px; }
+.prow .lt .s { white-space: normal; }
+
+/* A month to pick a day from */
+.cal { display: flex; flex-direction: column; gap: 6px; }
+.calhead { display: flex; align-items: center; justify-content: space-between; }
+.calhead b { font-weight: 600; font-size: 16px; }
+.calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.calgrid .wd { font-size: 12px; color: var(--ink-3); font-weight: 500; padding: 4px 0; }
+.calgrid button { height: 40px; border: 0; border-radius: 50%; background: none; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.calgrid button.today { box-shadow: inset 0 0 0 1.5px var(--tint-2); }
+.calgrid button.on { background: var(--teal); color: var(--white); font-weight: 600; }
+.calgrid button:disabled { color: var(--ink-4); cursor: default; }
+
+/* Review */
+.figs { display: flex; gap: 28px; flex-wrap: wrap; }
+.fig .l { font-size: 13px; color: var(--ink-3); font-weight: 500; }
+.fig .v { font-size: 26px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+.fig .v.in { color: var(--teal); }
+.gh { display: flex; align-items: center; gap: 12px; padding: 10px 0; width: 100%; border: 0; background: none; text-align: left; color: inherit; }
+.gh .t { font-weight: 600; font-size: 16px; }
+.gh .n { color: var(--ink-3); font-size: 14px; }
+.gh .v { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gh .chev { color: var(--ink-3); display: grid; place-items: center; transition: transform 150ms; }
+.gh[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.gl { padding-left: 14px; display: flex; flex-direction: column; }
+.secth { font-size: 17px; font-weight: 600; margin: 8px 0 -4px; }
+.acct { border: 1px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.acct .head { display: flex; gap: 12px; align-items: flex-start; }
+.acct .av { width: 44px; height: 44px; }
+.acct .who2 { font-weight: 600; }
+.acct .will { font-size: 13px; color: var(--teal-d); font-weight: 500; margin-top: 2px; }
+.acct .willv { font-size: 24px; line-height: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sumrow { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
+.sumrow b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.rule { height: 1px; background: var(--line); }
+
+/* The Today card that asks on the day a line repeats */
+.tcard { border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.tdue { font-size: 13px; color: var(--teal-d); font-weight: 600; }
+.thead { display: flex; align-items: center; gap: 12px; }
+.thead .lt .s { white-space: normal; }
+.tbtns { display: flex; gap: 8px; }
+.tbtns .btn.small { flex: 1; }
+.repgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.repgrid button { height: 38px; border: 0; border-radius: 50%; background: none; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.repgrid button.on { background: var(--teal); color: var(--white); font-weight: 600; }
+
+/* Saved and the slip */
+.done { display: flex; flex-direction: column; gap: 10px; padding: 12px 0 6px; }
+.done .ok { width: 60px; height: 60px; border-radius: 50%; background: var(--tint); color: var(--teal); display: grid; place-items: center; }
+.done h2 { font-size: 28px; line-height: 34px; font-weight: 600; margin: 0; }
+.done p { margin: 0; color: var(--ink-2); line-height: 22px; }
+.srow { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.sent { font-size: 13px; color: var(--teal-d); font-weight: 600; }
+.slip { border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.slip .biz { font-weight: 600; font-size: 17px; }
+.slip .meta { font-size: 13px; color: var(--ink-3); margin-top: -6px; }
+.slip .tot { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.slip .early { background: var(--tint); color: var(--teal-d); border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 20px; }
+/* Polish (7 Dec): readable greys, room for a thumb, states, the browser's own parts */
+::selection { background: var(--tint-2); color: var(--ink); }
+input { caret-color: var(--teal); }
+button, [role="button"] { -webkit-tap-highlight-color: transparent; }
+.app * { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.app ::-webkit-scrollbar { width: 6px; height: 6px; }
+.app ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+/* Words that carry meaning stay at 4.5:1 or more: the reading grey is ink-2. */
+.lt .s, .opt .s, .lslim .lt2, .expr, .fig .l, .grp, .lab, .calgrid .wd, .gh .n, .what::placeholder, .search input::placeholder { color: var(--ink-2); }
+.amount.empty { color: var(--ink-3); }
+.curbtn { opacity: 1; color: var(--ink-3); min-height: 44px; padding: 8px 4px 8px 0; margin-top: 4px; }
+.curbtn svg { margin-left: 2px; }
+.x { width: 40px; height: 40px; color: var(--ink-3); margin-right: -8px; }
+.tok .xs { width: 32px; height: 32px; margin-right: -4px; }
+.round.plain { width: 44px; height: 44px; margin-left: -12px; }
+.daychip { height: 40px; }
+.qline { margin-top: -12px; }
+.qline button { padding: 8px 0; min-height: 36px; }
+.entry:focus-within, .search:focus-within { box-shadow: inset 0 0 0 1.5px var(--teal); }
+.entry .what:focus-visible, .search input:focus-visible { outline: none; }
+.amount { min-width: 0; }
+.amount .num { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+.amount .num.m { font-size: 50px; line-height: 58px; letter-spacing: -1.5px; }
+.amount .num.s { font-size: 40px; line-height: 48px; letter-spacing: -1px; }
+.amount .num.xs { font-size: 32px; line-height: 40px; letter-spacing: -0.5px; }
+.expr { overflow-wrap: anywhere; }
+.kdot { display: inline-block; transform: translateY(-0.22em); }
+.body.first { padding-top: 40px; }
+/* A press answers the finger; a pointer gets a quiet hover. */
+.btn, .key, .chip, .kchip, .tok, .daychip, .sopt, .round, .fabplus { transition: background-color 120ms ease-out, transform 120ms ease-out; }
+.fabplus:active { transform: scale(0.96); }
+.btn:active:not(:disabled), .kchip:active, .chip:active, .sopt:active, .tok:active { transform: scale(0.98); }
+@media (hover: hover) {
+  .key:hover { background: var(--soft); }
+  .deck .key:hover { background: rgba(26, 31, 34, 0.05); }
+  .btn.primary:hover:not(:disabled) { background: var(--teal-d); }
+  .btn.soft:hover:not(:disabled) { background: var(--tint-2); }
+  .btn.grey:hover:not(:disabled) { background: var(--line); }
+  .chip:hover:not(.on):not(:disabled) { background: var(--line); }
+  .round:hover { background: var(--tint-2); }
+  .round.plain:hover, .daychip:hover:not(.past) { background: var(--soft); }
+  .kchip:hover { background: var(--tint-2); }
+  .kchip.out:hover { background: var(--line); }
+  .sopt:hover { background: var(--soft); }
+  .qline button:hover span { text-decoration: underline; text-underline-offset: 3px; }
+}
+/* What changed by itself shows as a short tint that settles, not a glowing ring. */
+.flash { animation: settle 900ms cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes settle { from { background-color: var(--tint-2); } }
+@media (prefers-reduced-motion: reduce) {
+  .flash { animation: none; }
+  .btn, .key, .chip, .kchip, .tok, .daychip, .sopt, .round { transition: none; }
+}
+
+/* ---------- Phone build: the app fills the screen, the guide steps aside ---------- */
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--white); overscroll-behavior: none; }
+.page { position: fixed; inset: 0; display: block; padding: 0; min-height: 0; }
+.guide { display: none; }
+.device { width: 100%; max-width: none; height: 100%; min-height: 0; margin: 0; border-radius: 0; box-shadow: none; }
+.top { padding-top: max(24px, calc(env(safe-area-inset-top, 0px) + 10px)); }
+.top, .body { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.actions { padding-bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 8px)); }
+.sheet { padding-bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px)); }
+button, [role="button"], input { touch-action: manipulation; }
+.phone { position: relative; top: auto; height: 100%; margin: 0; }
+/* Opened on a computer: phone width, centred, so it still reads as a phone. */
+@media (min-width: 600px) {
+  html, body { background: var(--ground); }
+  .page { display: flex; align-items: center; justify-content: center; }
+  .phone { width: 390px; max-width: none; height: min(844px, calc(100% - 40px)); align-self: center; }
+  .device { height: 100%; border-radius: 32px; box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgba(15, 19, 22, 0.18); }
+}
+</style>
+
+<div class="page">
+  <aside class="guide" aria-label="About this preview">
+    <div class="g-intro">
+      <h1>Typed entry, reworked</h1>
+      <p class="lede">A working sketch of a new typed entry. The chip at the top says what happened, so a sale is never an expense just because no minus was typed. Each person picks how they like to type: the number pad first, or the keyboard first for people who need to write what it was before the number comes. Everything today's typed entry does is here too. Nothing you type is saved, and the people and amounts are made up.</p>
+    </div>
+    <section class="g-ctrl">
+      <button class="again" id="again" style="margin-bottom:16px">Start again</button>
+      <button class="toggle" id="remember" aria-pressed="true">
+        <span class="switch" aria-hidden="true"></span>
+        <span><span class="t">Remember items</span><span class="s">Write “transport”, “rent” or “ice” and the chip turns to Expense by itself, like last time. What you add is remembered too.</span></span>
+      </button>
+
+    </section>
+    <section class="g-try">
+      <h2>Try this</h2>
+      <ol>
+        <li>Tap <b>+</b>. Type <b>40</b> on the pad, write <b>transport</b>, press <b>Add</b>. The chip turns to Expense by itself.</li>
+        <li>Type <b>200</b> and write <b>pl</b>: Ploy shows under the field, like a search. Tap the name. The chip says <b>They owe me</b>, and the pay-by day, the early price and what Ploy will owe are filled in.</li>
+        <li>Tap <b>Pay by</b> to change the day or the early price, and <b>Paid some?</b> to say part was paid now.</li>
+        <li>Type <b>300+150</b> for Ko Min to see the sum and the credit-limit warning.</li>
+        <li>Tap the small keyboard at the end of the field. Write <b>eggs 120</b> and press Enter: 120 goes up to the amount and the line is added. The calculator in the same place goes back to the pad.</li>
+        <li>Tap the <b>added</b> line above the pad to see, change or remove what you added.</li>
+        <li>Press <b>Review</b>, check the cards, save, then send Ploy's slip.</li>
+        <li>Tap <b>Add more</b>. Write <b>rent</b>, type <b>3000</b>, tap <b>Repeats?</b>, pick <b>Every month</b>. Save, then tap <b>See it on Today</b>.</li>
+      </ol>
+    </section>
+    <section class="g-also">
+      <h2>Also here, as in today's screen</h2>
+      <ul>
+        <li>The day at the top (tap <b>Today</b>), and the currency (tap <b>฿</b>).</li>
+        <li>Hold <b>⌫</b> to clear the amount.</li>
+        <li>Loans: <b>I lent them</b> and <b>They lent me</b>, in the list behind the chip.</li>
+        <li>A new name in <b>Who?</b> makes a new contact.</li>
+        <li>The entry opens the way each person last used it: the pad (the first time) or the keyboard.</li>
+      </ul>
+    </section>
+    <section class="g-dec">
+      <details class="dec">
+      <summary><span><span class="dt">Decisions so far, and why</span><span class="ds">30 decisions, each with its reason</span></span><span class="dc"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></span></summary>
+      <div class="dcols">
+      <div class="dgroup">
+      <h3>Saying what happened</h3>
+      <ul class="why">
+        <li><b>The chip at the top says what happened; nothing is guessed from a minus sign.</b> People never type signs, so expenses were saved as sales.</li>
+        <li><b>One chip, not pills or two add buttons.</b> One control is enough, and it stays on the kind used last, so a run of sales or expenses needs no taps.</li>
+        <li><b>The chip's words carry no name</b> (“They owe me”, not “Ploy owes me”). Names can be long and did not fit. The list behind the chip does use the name.</li>
+        <li><b>The chip is small: 36 tall with a small arrow.</b> The bigger one was too heavy for the top of the screen.</li>
+        <li><b>Remembered words change the chip where you can see it.</b> “Transport” turns it to Expense with a short tint, never silently.</li>
+        <li><b>The list behind the chip is grouped: Paid now, With {name}, Loans.</b> The common kinds come first; loans stay out of the way.</li>
+      </ul>
+      </div>
+      <div class="dgroup">
+      <h3>Who and what</h3>
+      <ul class="why">
+        <li><b>Who and what share one field, with the person as a small tag.</b> One box instead of two keeps the screen calm.</li>
+        <li><b>Picking a person makes it “They owe me”, never “I owe them”.</b> With a customer it is usually a sale on credit. Taking the person off brings back the kind from before.</li>
+        <li><b>Names show under the field like a search,</b> with what each person owes. Only a tap picks; picking takes the name out of the words.</li>
+        <li><b>A person stays on the line after Add.</b> Several things for the same customer need no new pick.</li>
+      </ul>
+      </div>
+      <div class="dgroup">
+      <h3>The amount and the keys</h3>
+      <ul class="why">
+        <li><b>16 keys, not 20: no C, ÷, brackets or =.</b> Holding ⌫ clears, Add works out a sum by itself, and shop sums are adding, taking away and times. Four rows keep the keys big.</li>
+        <li><b>A 000 key.</b> Big amounts (kyat, shillings) are quicker.</li>
+        <li><b>No colour on the pad: plain numbers, no tiles.</b> The screen was too busy. Colour is kept for what means something: teal for money in and the sum keys, amber for warnings.</li>
+        <li><b>Two grounds: white for what you write, grey for the keys and buttons.</b> It shows where to look and where to press.</li>
+        <li><b>A long amount gets smaller to fit,</b> and money is always shown exact, never rounded or written as “k”.</li>
+      </ul>
+      </div>
+      <div class="dgroup">
+      <h3>Pad first or keyboard first</h3>
+      <ul class="why">
+        <li><b>Pad first or keyboard first is each person's choice, and the entry remembers it.</b> Pad first is the default.</li>
+        <li><b>Keyboard first is for people who can't start with the number.</b> For some, the amount doesn't come until they have written what it was: they think “rice”, then “200”. I asked my sisters, and that is how they work: the number won't come first unless they type the words first. Brains are different, so the entry doesn't force one order.</li>
+        <li><b>They are not alone:</b> in DayTwo's own records, people write words with almost every cash sale (96%), and when they type freely, the words come first 85% of the time (“rice 200”, not “200 rice”).</li>
+        <li><b>Keyboard first: the number in the words goes to the amount</b> (“rice 200”), the last number wins (“rice 5 kg 200” is 200), Enter adds and the keyboard stays. With the pad, a number in the words stays a word, as in today's app.</li>
+      </ul>
+      </div>
+      <div class="dgroup">
+      <h3>What you added</h3>
+      <ul class="why">
+        <li><b>One slim line above the pad: “3 added · Just added: …”.</b> “3 added” alone read like a total, so it says what was just added.</li>
+        <li><b>It opens a sheet; the pad never moves.</b> Opening the list over half the screen was turned down, and so was moving the line to the top.</li>
+      </ul>
+      </div>
+      <div class="dgroup">
+      <h3>Credit details</h3>
+      <ul class="why">
+        <li><b>Pay by, Paid some? and Repeats? are quiet teal lines, not boxes.</b> The screen was too tight and busy.</li>
+        <li><b>The pay-by day and the early price come from the person</b> (or the usual terms), already filled in.</li>
+        <li><b>Paid some? from a person's card pays the old debt first,</b> the way people settle.</li>
+        <li><b>Over the limit shows as amber words in the “After saving” line,</b> not a box.</li>
+      </ul>
+      </div>
+      <div class="dgroup">
+      <h3>Repeats</h3>
+      <ul class="why">
+        <li><b>A repeat is a reminder that asks on the day, never a line that saves itself.</b> Amounts change, and some months it does not happen.</li>
+        <li><b>Only for expenses and lines with a person, not sales.</b> Rent, a supplier, a regular customer.</li>
+      </ul>
+      </div>
+      <div class="dgroup">
+      <h3>Look</h3>
+      <ul class="why">
+        <li><b>The day turns amber when it is not today,</b> so an old date is never missed.</li>
+        <li><b>Icons are the app's own (Phosphor), and each kind wears the same icon as on the Records screen:</b> sale and expense trend lines, a card for credit, round arrows for paid back, coins in a hand for loans.</li>
+        <li><b>Everything today's typed entry does stays:</b> the day, the currency, sums, loans, new contacts, the person cards on Review, Saved and slips.</li>
+      </ul>
+      </div>
+      </div>
+      </details>
+    </section>
+  </aside>
+
+  <div class="phone">
+    <span class="chrome side s-action"></span><span class="chrome side s-up"></span><span class="chrome side s-down"></span><span class="chrome side r s-power"></span>
+    <div class="device">
+      <div class="chrome statusbar" aria-hidden="true"><span>9:41</span><span class="icons"><svg width="17" height="17" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,40V200a16,16,0,0,1-16,16H32A16,16,0,0,1,20.7,188.68l160-160A16,16,0,0,1,208,40Z"/></svg><svg width="17" height="17" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M244.35,92.8l-104,125.43A15.93,15.93,0,0,1,128,224h0a15.93,15.93,0,0,1-12.31-5.77L11.65,92.8A15.65,15.65,0,0,1,8.11,80.91,15.93,15.93,0,0,1,14.28,70.1,186.67,186.67,0,0,1,128,32,186.67,186.67,0,0,1,241.72,70.1a15.93,15.93,0,0,1,6.17,10.81A15.65,15.65,0,0,1,244.35,92.8Z"/></svg><svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,56H32A24,24,0,0,0,8,80v96a24,24,0,0,0,24,24H200a24,24,0,0,0,24-24V80A24,24,0,0,0,200,56Zm8,120a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H200a8,8,0,0,1,8,8ZM192,96v64a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8H184A8,8,0,0,1,192,96Zm64,0v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Z"/></svg></span></div>
+      <span class="chrome island" aria-hidden="true"></span>
+      <div class="app" id="app"></div>
+      <span class="chrome homebar" aria-hidden="true"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- dates ----------
+  var TODAY = (function () { var d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
+  function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+  function addTerm(d, t) {
+    if (!t) return null;
+    if (t.unit === 'day') return addDays(d, t.n);
+    if (t.unit === 'week') return addDays(d, 7 * t.n);
+    var x = new Date(d.getTime()); x.setMonth(x.getMonth() + t.n); return x;
+  }
+  function monthEnd(d) { return new Date(d.getFullYear(), d.getMonth() + 1, 0); }
+  function sameDay(a, b) { return !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  function dayText(d) {
+    if (!d) return 'Which day?';
+    if (sameDay(d, TODAY)) return 'Today';
+    if (sameDay(d, addDays(TODAY, -1))) return 'Yesterday';
+    if (sameDay(d, addDays(TODAY, 1))) return 'Tomorrow';
+    return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+  function termText(t) { return t.n + ' ' + t.unit + (t.n === 1 ? '' : 's'); }
+  function sameTerm(a, b) { return !!a && !!b && a.n === b.n && a.unit === b.unit; }
+
+  // ---------- made-up shop ----------
+  var CURS = {
+    THB: { sym: '฿', name: 'Thai baht', dec: 2 },
+    MMK: { sym: 'K', name: 'Myanmar kyat', dec: 0 },
+    USD: { sym: '$', name: 'US dollar', dec: 2 }
+  };
+  var USUAL = { payIn: { n: 1, unit: 'week' }, early: { pct: 2, within: { n: 7, unit: 'day' } } };
+  var EARLY_PCT = [2, 3, 5];
+  var EARLY_DAYS = [3, 7, 10, 14];
+  // bal > 0: they owe me. bal < 0: I owe them. One figure per currency.
+  function startPeople() {
+    return [
+      { id: 'ploy', name: 'Ploy', bal: { THB: 1250 }, due: { THB: addDays(TODAY, 3) }, payIn: { n: 2, unit: 'week' }, early: { pct: 3, within: { n: 7, unit: 'day' } }, limit: { THB: 1800 } },
+      { id: 'kmin', name: 'Ko Min', bal: { THB: 430 }, due: { THB: addDays(TODAY, -5) }, limit: { THB: 800 } },
+      { id: 'farm', name: 'Fresh Farm', bal: { THB: -2800 }, due: { THB: addDays(TODAY, 12) }, payIn: { n: 1, unit: 'month' } },
+      { id: 'daeng', name: 'Daeng', bal: {}, due: {} },
+      { id: 'nok', name: 'Nok', bal: { THB: -300 }, due: {} }
+    ];
+  }
+  var SEED = { transport: 'expense', fare: 'expense', rent: 'expense', ice: 'expense', electricity: 'expense', gas: 'expense', 'phone top-up': 'expense', soap: 'sale', eggs: 'sale', rice: 'sale', noodles: 'sale' };
+
+  // owed: leaves a debt open (gets a pay-by day). payable: part can be paid now.
+  var K = {
+    sale:     { dir: 'in',  credit: false, eff: 0,  short: 'Sale',         sub: 'Sold, paid now',                name: function () { return 'Sale'; } },
+    expense:  { dir: 'out', credit: false, eff: 0,  short: 'Expense',      sub: 'Spent money',                   name: function () { return 'Expense'; } },
+    owesMe:   { dir: 'in',  credit: true,  eff: 1,  short: 'Owes me',      sub: 'Sold on credit',                owed: true, payable: true, early: true, name: function (p) { return p ? p + ' owes me' : 'Someone owes me'; } },
+    paidMe:   { dir: 'in',  credit: true,  eff: -1, short: 'Paid me back', sub: 'Money back for what they owed', name: function (p) { return p ? p + ' paid me back' : 'Someone paid me back'; } },
+    iOwe:     { dir: 'out', credit: true,  eff: -1, short: 'I owe',        sub: 'Bought on credit',              owed: true, payable: true, name: function (p) { return p ? 'I owe ' + p : 'I owe someone'; } },
+    iPaid:    { dir: 'out', credit: true,  eff: 1,  short: 'I paid back',  sub: 'Money back for what I owed',    name: function (p) { return p ? 'I paid ' + p + ' back' : 'I paid someone back'; } },
+    lent:     { dir: 'out', credit: true,  eff: 1,  short: 'I lent',       sub: 'Cash out, they pay it back',    owed: true, name: function (p) { return p ? 'I lent ' + p + ' money' : 'I lent someone money'; } },
+    borrowed: { dir: 'in',  credit: true,  eff: -1, short: 'Lent me',      sub: 'Cash in, I pay it back',        owed: true, name: function (p) { return p ? p + ' lent me money' : 'Someone lent me money'; } }
+  };
+  var ORDER = ['sale', 'expense', 'owesMe', 'paidMe', 'iOwe', 'iPaid', 'lent', 'borrowed'];
+  // The chip's words never carry the name (it can be long); the person is the tag in the field.
+  var CHIP = { sale: 'Sale', expense: 'Expense', owesMe: 'They owe me', paidMe: 'They paid me back', iOwe: 'I owe them', iPaid: 'I paid them back', lent: 'I lent them', borrowed: 'They lent me' };
+  Object.keys(CHIP).forEach(function (id) { K[id].chip = CHIP[id]; });
+
+  // Phosphor, the app's icon family (@app/icons): the same glyphs and weights.
+  var ICON = {
+    // Each kind's mark, as the app draws each flow (FLOW_CONFIG, the Records screen).
+    k_sale: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M240,56v64a8,8,0,0,1-16,0V75.31l-82.34,82.35a8,8,0,0,1-11.32,0L96,123.31,29.66,189.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0L136,140.69,212.69,64H168a8,8,0,0,1,0-16h64A8,8,0,0,1,240,56Z"/></svg>',
+    k_expense: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M240,128v64a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h44.69L136,107.31l-34.34,34.35a8,8,0,0,1-11.32,0l-72-72A8,8,0,0,1,29.66,58.34L96,124.69l34.34-34.35a8,8,0,0,1,11.32,0L224,172.69V128a8,8,0,0,1,16,0Z"/></svg>',
+    k_owesMe: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,16V88H32V64Zm0,128H32V104H224v88Zm-16-24a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h32A8,8,0,0,1,208,168Zm-64,0a8,8,0,0,1-8,8H120a8,8,0,0,1,0-16h16A8,8,0,0,1,144,168Z"/></svg>',
+    k_iOwe: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,16V88H32V64Zm0,128H32V104H224v88Zm-16-24a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h32A8,8,0,0,1,208,168Zm-64,0a8,8,0,0,1-8,8H120a8,8,0,0,1,0-16h16A8,8,0,0,1,144,168Z"/></svg>',
+    k_paidMe: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></svg>',
+    k_iPaid: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></svg>',
+    k_lent: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.33,141.06a24.43,24.43,0,0,0-21.24-4.23l-41.84,9.62A28,28,0,0,0,140,112H89.94a31.82,31.82,0,0,0-22.63,9.37L44.69,144H16A16,16,0,0,0,0,160v40a16,16,0,0,0,16,16H120a7.93,7.93,0,0,0,1.94-.24l64-16a6.94,6.94,0,0,0,1.19-.4L226,182.82l.44-.2a24.6,24.6,0,0,0,3.93-41.56ZM16,160H40v40H16Zm203.43,8.21-38,16.18L119,200H56V155.31l22.63-22.62A15.86,15.86,0,0,1,89.94,128H140a12,12,0,0,1,0,24H112a8,8,0,0,0,0,16h32a8.32,8.32,0,0,0,1.79-.2l67-15.41.31-.08a8.6,8.6,0,0,1,6.3,15.9ZM164,96a36,36,0,0,0,5.9-.48,36,36,0,1,0,28.22-47A36,36,0,1,0,164,96Zm60-12a20,20,0,1,1-20-20A20,20,0,0,1,224,84ZM164,40a20,20,0,0,1,19.25,14.61,36,36,0,0,0-15,24.93A20.42,20.42,0,0,1,164,80a20,20,0,0,1,0-40Z"/></svg>',
+    k_borrowed: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.33,141.06a24.43,24.43,0,0,0-21.24-4.23l-41.84,9.62A28,28,0,0,0,140,112H89.94a31.82,31.82,0,0,0-22.63,9.37L44.69,144H16A16,16,0,0,0,0,160v40a16,16,0,0,0,16,16H120a7.93,7.93,0,0,0,1.94-.24l64-16a6.94,6.94,0,0,0,1.19-.4L226,182.82l.44-.2a24.6,24.6,0,0,0,3.93-41.56ZM16,160H40v40H16Zm203.43,8.21-38,16.18L119,200H56V155.31l22.63-22.62A15.86,15.86,0,0,1,89.94,128H140a12,12,0,0,1,0,24H112a8,8,0,0,0,0,16h32a8.32,8.32,0,0,0,1.79-.2l67-15.41.31-.08a8.6,8.6,0,0,1,6.3,15.9ZM164,96a36,36,0,0,0,5.9-.48,36,36,0,1,0,28.22-47A36,36,0,1,0,164,96Zm60-12a20,20,0,1,1-20-20A20,20,0,0,1,224,84ZM164,40a20,20,0,0,1,19.25,14.61,36,36,0,0,0-15,24.93A20.42,20.42,0,0,1,164,80a20,20,0,0,1,0-40Z"/></svg>',
+    keyboard: '<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,144H32V64H224V192Zm-16-64a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,128Zm0-32a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,96ZM72,160a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16h8A8,8,0,0,1,72,160Zm96,0a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,160Zm40,0a8,8,0,0,1-8,8h-8a8,8,0,0,1,0-16h8A8,8,0,0,1,208,160Z"/></svg>',
+    calc: '<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M80,120h96a8,8,0,0,0,8-8V64a8,8,0,0,0-8-8H80a8,8,0,0,0-8,8v48A8,8,0,0,0,80,120Zm8-48h80v32H88ZM200,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24Zm0,192H56V40H200ZM100,148a12,12,0,1,1-12-12A12,12,0,0,1,100,148Zm40,0a12,12,0,1,1-12-12A12,12,0,0,1,140,148Zm40,0a12,12,0,1,1-12-12A12,12,0,0,1,180,148Zm-80,40a12,12,0,1,1-12-12A12,12,0,0,1,100,188Zm40,0a12,12,0,1,1-12-12A12,12,0,0,1,140,188Zm40,0a12,12,0,1,1-12-12A12,12,0,0,1,180,188Z"/></svg>',
+    chev: '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg>',
+    right: '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/></svg>',
+    left: '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/></svg>',
+    x: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>',
+    back: '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/></svg>',
+    in: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M197.66,69.66,83.31,184H168a8,8,0,0,1,0,16H64a8,8,0,0,1-8-8V88a8,8,0,0,1,16,0v84.69L186.34,58.34a8,8,0,0,1,11.32,11.32Z"/></svg>',
+    out: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg>',
+    user: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg>',
+    check: '<svg width="28" height="28" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>',
+    tick: '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>',
+    del: '<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H68.53a16.08,16.08,0,0,0-13.72,7.77L9.14,123.88a8,8,0,0,0,0,8.24l45.67,76.11A16.08,16.08,0,0,0,68.53,216H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM61.67,204.12,68.53,200h0ZM216,200H68.53l-43.2-72,43.2-72H216ZM106.34,146.34,124.69,128l-18.35-18.34a8,8,0,0,1,11.32-11.32L136,116.69l18.34-18.35a8,8,0,0,1,11.32,11.32L147.31,128l18.35,18.34a8,8,0,0,1-11.32,11.32L136,139.31l-18.34,18.35a8,8,0,0,1-11.32-11.32Z"/></svg>',
+    search: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>',
+    plus: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></svg>',
+    clock: '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></svg>',
+    coins: '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.33,141.06a24.43,24.43,0,0,0-21.24-4.23l-41.84,9.62A28,28,0,0,0,140,112H89.94a31.82,31.82,0,0,0-22.63,9.37L44.69,144H16A16,16,0,0,0,0,160v40a16,16,0,0,0,16,16H120a7.93,7.93,0,0,0,1.94-.24l64-16a6.94,6.94,0,0,0,1.19-.4L226,182.82l.44-.2a24.6,24.6,0,0,0,3.93-41.56ZM16,160H40v40H16Zm203.43,8.21-38,16.18L119,200H56V155.31l22.63-22.62A15.86,15.86,0,0,1,89.94,128H140a12,12,0,0,1,0,24H112a8,8,0,0,0,0,16h32a8.32,8.32,0,0,0,1.79-.2l67-15.41.31-.08a8.6,8.6,0,0,1,6.3,15.9ZM164,96a36,36,0,0,0,5.9-.48,36,36,0,1,0,28.22-47A36,36,0,1,0,164,96Zm60-12a20,20,0,1,1-20-20A20,20,0,0,1,224,84ZM164,40a20,20,0,0,1,19.25,14.61,36,36,0,0,0-15,24.93A20.42,20.42,0,0,1,164,80a20,20,0,0,1,0-40Z"/></svg>',
+    pct: '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,61.64l-144,144a8,8,0,0,1-11.32-11.32l144-144a8,8,0,0,1,11.32,11.31ZM50.54,101.44a36,36,0,0,1,50.92-50.91h0a36,36,0,0,1-50.92,50.91ZM56,76A20,20,0,1,0,90.14,61.84h0A20,20,0,0,0,56,76ZM216,180a36,36,0,1,1-10.54-25.46h0A35.76,35.76,0,0,1,216,180Zm-16,0a20,20,0,1,0-5.86,14.14A19.87,19.87,0,0,0,200,180Z"/></svg>',
+    cal: '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></svg>',
+    repeat: '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M24,128A72.08,72.08,0,0,1,96,56H204.69L194.34,45.66a8,8,0,0,1,11.32-11.32l24,24a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L204.69,72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H51.31l10.35-10.34a8,8,0,0,0-11.32-11.32l-24,24a8,8,0,0,0,0,11.32l24,24a8,8,0,0,0,11.32-11.32L51.31,200H160a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Z"/></svg>'
+  };
+
+  // ---------- state ----------
+  var S;
+  // ?words: keyboard first (the phone's keyboard is up, numbers in the words go to the amount).
+  var WORDS0 = /[?&]words(=|&|$)/.test(location.search);
+  // Keyboard first or pad first is each person's choice, kept on the phone.
+  var MODE_KEY = 'typed-entry-first';
+  try { var keptMode = localStorage.getItem(MODE_KEY); if (keptMode) WORDS0 = keptMode === 'keyboard'; } catch (e) {}
+  function keepMode() { try { localStorage.setItem(MODE_KEY, S.words ? 'keyboard' : 'pad'); } catch (e) {} }
+  function fresh() {
+    S = {
+      variant: 'chip',
+      remember: S ? S.remember : true,
+      words: S ? S.words : WORDS0,
+      screen: 'start',
+      people: startPeople(),
+      memory: Object.assign({}, SEED),
+      lines: [],
+      lastKind: 'sale',
+      draft: null,
+      sheet: null,
+      flash: false,
+      flashList: false,
+      listOpen: false,
+      recent: null,
+      oldPaid: {},
+      rvOpen: {},
+      saved: null,
+      slipFor: null
+    };
+    S.draft = newDraft('sale', null, {});
+  }
+  function newDraft(kind, person, keep) {
+    return {
+      kind: kind, base: kind, person: person, expr: '', item: '',
+      currency: keep.currency || 'THB', day: keep.day || TODAY,
+      due: null, dueAuto: true, dueTerm: null, paid: 0,
+      early: null, earlyAuto: true, repeat: null,
+      editing: null, touched: false, before: null
+    };
+  }
+
+  // ---------- helpers ----------
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function P(id) { for (var i = 0; i < S.people.length; i++) if (S.people[i].id === id) return S.people[i]; return null; }
+  function pname(id) { var p = P(id); return p ? p.name : ''; }
+  function r2(n) { return Math.round(n * 100) / 100; }
+  function money(n, cur) { var c = CURS[cur || 'THB']; return c.sym + Number(r2(n)).toLocaleString('en-US', { maximumFractionDigits: c.dec }); }
+  function initials(name) { return name.trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase(); }
+
+  // The pad's sums: + − × ÷ and brackets. A sign is never money in or out.
+  function evalExpr(src) {
+    var t = (src || '').replace(/×/g, '*').replace(/÷/g, '/').replace(/[+\-*/(.]+$/, '');
+    if (!t) return 0;
+    if (!/^[0-9.+\-*/()]*$/.test(t)) return NaN;
+    var i = 0;
+    function num() { var st = i; while (i < t.length && /[0-9.]/.test(t[i])) i++; return st === i ? NaN : parseFloat(t.slice(st, i)); }
+    function factor() { if (t[i] === '(') { i++; var v = sum(); if (t[i] === ')') i++; return v; } return num(); }
+    function prod() { var v = factor(); while (t[i] === '*' || t[i] === '/') { var op = t[i++]; var r = factor(); v = op === '*' ? v * r : v / r; } return v; }
+    function sum() { var v = prod(); while (t[i] === '+' || t[i] === '-') { var op = t[i++]; var r = prod(); v = op === '+' ? v + r : v - r; } return v; }
+    var v = sum();
+    return isFinite(v) ? r2(v) : NaN;
+  }
+  function hasOp(e) { return /[+\-×÷()]/.test(e); }
+  function amountOf(o) { return 'expr' in o ? (evalExpr(o.expr) || 0) : o.amount; }
+  function typedFigure(e) {
+    if (!e) return '0';
+    if (!hasOp(e)) {
+      var parts = e.split('.');
+      var i = Number(parts[0] || '0').toLocaleString('en-US');
+      return parts.length > 1 ? i + '.' + parts[1] : i;
+    }
+    var v = evalExpr(e);
+    return isFinite(v) ? Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 }) : '…';
+  }
+
+  function paidOf(o) { return K[o.kind].payable ? Math.min(o.paid || 0, amountOf(o)) : 0; }
+  function owedPart(o) { return K[o.kind].owed ? r2(amountOf(o) - paidOf(o)) : 0; }
+  function balEffect(o) { var k = K[o.kind]; if (!k.credit) return 0; return k.owed ? k.eff * owedPart(o) : k.eff * amountOf(o); }
+  function cashIn(l) { var k = l.kind; if (k === 'sale' || k === 'paidMe' || k === 'borrowed') return l.amount; if (k === 'owesMe') return paidOf(l); return 0; }
+  function cashOut(l) { var k = l.kind; if (k === 'expense' || k === 'iPaid' || k === 'lent') return l.amount; if (k === 'iOwe') return paidOf(l); return 0; }
+  function okey(pid, cur) { return pid + '|' + cur; }
+
+  // What they owed before this entry, per currency.
+  function wasOwed(pid, cur) { var p = P(pid); return p && p.bal[cur] ? p.bal[cur] : 0; }
+  function balanceNow(pid, cur, skip) {
+    var b = wasOwed(pid, cur);
+    var op = S.oldPaid[okey(pid, cur)] || 0;
+    if (op) b += b > 0 ? -op : op;
+    S.lines.forEach(function (l, i) { if (i !== skip && l.person === pid && l.currency === cur) b += balEffect(l); });
+    return r2(b);
+  }
+  function balanceAfterDraft() {
+    var d = S.draft; var b = balanceNow(d.person, d.currency, d.editing);
+    if (amountOf(d) > 0) b += balEffect(d);
+    return r2(b);
+  }
+
+  // Pay-by day and early price: filled from the person's terms, else the usual ones.
+  function dueOf(o) {
+    if (!o.person || !K[o.kind].owed) return null;
+    if (!o.dueAuto && o.due) return o.due;
+    var p = P(o.person);
+    return addTerm(o.day, (p && p.payIn) || USUAL.payIn);
+  }
+  function dueWhy(o) {
+    if (!o.dueAuto) return '';
+    var p = P(o.person);
+    return p && p.payIn ? p.name + "'s terms, " + termText(p.payIn) : 'Your usual terms, ' + termText(USUAL.payIn);
+  }
+  function earlyOf(o) {
+    if (!o.person || !K[o.kind].early) return null;
+    if (!o.earlyAuto) return o.early;
+    var p = P(o.person); return (p && p.early) || null;
+  }
+  function earlyCalc(o) {
+    var e = earlyOf(o); if (!e) return null;
+    var full = owedPart(o); if (!(full > 0)) return null;
+    var cut = r2(full * e.pct / 100);
+    return { pay: r2(full - cut), by: addTerm(o.day, e.within), e: e };
+  }
+  function earlyText(o) { var c = earlyCalc(o); return c ? money(c.pay, o.currency) + ' if paid by ' + dayText(c.by) : ''; }
+  function payByWord(kind) { return kind === 'iOwe' || kind === 'borrowed' ? "I'll pay by" : 'Pay by'; }
+
+  function guess(text) {
+    var t = (text || '').trim().toLowerCase();
+    if (!t) return null;
+    if (S.memory[t]) return S.memory[t];
+    var words = t.split(/\s+/);
+    for (var i = 0; i < words.length; i++) if (S.memory[words[i]]) return S.memory[words[i]];
+    return null;
+  }
+  // Any script's digits as 0-9 (Thai ๑๒๓, Myanmar ၁၂၃, Khmer, Shan, Arabic, Devanagari, Bengali, Lao).
+  var DIGIT0 = [0x30, 0x660, 0x6F0, 0x966, 0x9E6, 0xE50, 0xED0, 0x1040, 0x1090, 0x17E0];
+  function asciiDigits(t) {
+    return t.replace(/\p{Nd}/gu, function (c) {
+      var n = c.codePointAt(0);
+      for (var i = 0; i < DIGIT0.length; i++) if (n >= DIGIT0[i] && n <= DIGIT0[i] + 9) return String(n - DIGIT0[i]);
+      return c;
+    });
+  }
+  // "rice 200", "200 rice", "rent 300+150": the words and the amount apart. The
+  // number at the end wins ("rice 5 kg 200" is 200); one at the start counts
+  // only when no number ends the words. A sign is never money in or out.
+  var NUMX = '[0-9]+(?:[.,][0-9]+)*';
+  var TAIL = new RegExp('^(.*?)(?:^|\\s)[-+]?(' + NUMX + '(?:\\s*[-+x×*]\\s*' + NUMX + ')*(?:\\s*[-+x×*])?)\\s*$', 'i');
+  var HEAD = new RegExp('^\\s*(' + NUMX + ')\\s+(.*\\S.*)$');
+  function toExpr(t) { return t.replace(/\s+/g, '').replace(/[x*]/gi, '×').replace(/(\d),(?=\d{3}(\D|$))/g, '$1').replace(/,/g, '.'); }
+  function splitAmount(text) {
+    var t = asciiDigits(text || '');
+    var m = t.match(TAIL);
+    if (m) return { words: m[1].trim(), expr: toExpr(m[2]) };
+    m = t.match(HEAD);
+    if (m && /\p{L}/u.test(m[2])) return { words: m[2].trim(), expr: toExpr(m[1]) };
+    return null;
+  }
+  // Moves a number typed in the words into the amount for good (before the pad, Add, a pick).
+  function commitText() {
+    var d = S.draft;
+    if (!d || !d.fromText) return;
+    var sp = splitAmount(d.item);
+    if (sp) { d.item = sp.words; d.expr = sp.expr; }
+    d.fromText = false; d.padExpr = null;
+  }
+  // The typed words, cleaned: 2+ letters, lower case.
+  function textWords(text) {
+    return (text || '').toLowerCase().split(/\s+/).map(cleanWord).filter(function (w) { return w.length >= 2; });
+  }
+  function cleanWord(w) { return w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''); }
+  // The typed words that start one of this person's names.
+  function hitWords(pid, text) {
+    var nws = P(pid).name.toLowerCase().split(/\s+/);
+    return textWords(text).filter(function (w) { return nws.some(function (nw) { return nw.indexOf(w) === 0; }); });
+  }
+  // The name with the typed letters marked, the way a search shows a match.
+  function markName(name, words) {
+    return name.split(/(\s+)/).map(function (part) {
+      var lw = part.toLowerCase(); var n = 0;
+      words.forEach(function (w) { if (lw.indexOf(w) === 0 && w.length > n) n = w.length; });
+      return n ? '<span class="hit">' + esc(part.slice(0, n)) + '</span>' + esc(part.slice(n)) : esc(part);
+    }).join('');
+  }
+  // Picking a result takes the name's words out of "What was it?", like a search query.
+  function stripWords(text, words) {
+    var left = (text || '').split(/\s+/).filter(function (t) { return t && words.indexOf(cleanWord(t)) < 0; });
+    // "rice for Ploy" leaves "rice", not "rice for" (English words, for the sketch).
+    while (left.length > 1 && /^(for|to|from|by|with)$/i.test(left[left.length - 1])) left.pop();
+    return left.join(' ');
+  }
+  function personSub(pid, cur) {
+    var b = balanceNow(pid, cur);
+    return b > 0 ? 'Owes you ' + money(b, cur) : b < 0 ? 'You owe ' + money(-b, cur) : 'Nothing owed';
+  }
+  // People the words could be: a word of 2+ letters that starts one of their names.
+  function suggest(text) {
+    if (S.draft.person) return [];
+    var words = textWords(text);
+    var out = [];
+    for (var i = words.length - 1; i >= 0 && out.length < 3; i--) {
+      S.people.forEach(function (p) {
+        if (out.length >= 3 || out.indexOf(p.id) >= 0) return;
+        if (p.name.toLowerCase().split(/\s+/).some(function (nw) { return nw.indexOf(words[i]) === 0; })) out.push(p.id);
+      });
+    }
+    return out;
+  }
+  function lineTitle(l) {
+    var k = K[l.kind];
+    if (k.credit) return k.name(pname(l.person));
+    return k.short + (l.person ? ' · ' + pname(l.person) : '');
+  }
+  function lineSub(l) {
+    var bits = [];
+    if (l.item) bits.push(l.item);
+    if (!sameDay(l.day, TODAY)) bits.push(dayText(l.day));
+    if (K[l.kind].owed && l.due) bits.push(payByWord(l.kind).toLowerCase() + ' ' + dayText(l.due));
+    if (paidOf(l) > 0) bits.push('paid ' + money(paidOf(l), l.currency) + ' now');
+    if (l.repeat) bits.push(lc1(repeatText(l.repeat)));
+    return bits.join(' · ');
+  }
+
+  // ---------- repeats: a reminder that asks on the day, never a line that saves itself ----------
+  var WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function ordinal(n) { var sx = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (sx[(v - 20) % 10] || sx[v] || sx[0]); }
+  function lc1(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
+  // Inside a sentence: "asks again tomorrow", but "asks again Thu 7 Jan".
+  function dayWord(d) { var t = dayText(d); return /^(Today|Tomorrow|Yesterday)$/.test(t) ? t.toLowerCase() : t; }
+  function canRepeat(o) { return o.kind === 'expense' || (K[o.kind].credit && !!o.person); }
+  function repeatText(r) {
+    if (r.every === 'day') return 'Every day';
+    if (r.every === 'week') return 'Every week on ' + WDL[r.wd];
+    return 'Every month on the ' + (r.md === 'last' ? 'last day' : ordinal(r.md));
+  }
+  function nextOccur(r, from) {
+    if (r.every === 'day') return addDays(from, 1);
+    if (r.every === 'week') { var d = addDays(from, 1); while (d.getDay() !== r.wd) d = addDays(d, 1); return d; }
+    var onMonth = function (y, m) { var last = new Date(y, m + 1, 0).getDate(); return new Date(y, m, r.md === 'last' ? last : Math.min(r.md, last)); };
+    var c = onMonth(from.getFullYear(), from.getMonth());
+    if (c <= from) c = onMonth(from.getFullYear(), from.getMonth() + 1);
+    return c;
+  }
+
+  // ---------- actions ----------
+  function padKey(k) {
+    commitText();
+    S.listOpen = false;
+    var d = S.draft; var e = d.expr;
+    var last = e.slice(-1);
+    var isOp = function (c) { return c === '+' || c === '-' || c === '×' || c === '÷'; };
+    if (k === 'C') e = '';
+    else if (k === 'del') e = e.slice(0, -1);
+    else if (k === '=') { var v = evalExpr(e); e = isFinite(v) && v !== 0 ? String(v) : ''; }
+    else if (isOp(k)) { if (!e) return; e = isOp(last) ? e.slice(0, -1) + k : e + k; }
+    else if (k === '()') {
+      var open = (e.match(/\(/g) || []).length, close = (e.match(/\)/g) || []).length;
+      if ((/[0-9)]/.test(last)) && open > close) e += ')';
+      else if (/[0-9)]/.test(last)) e += '×(';
+      else e += '(';
+    }
+    else if (k === '.') { var cur = e.split(/[+\-×÷()]/).pop(); if (cur.indexOf('.') < 0) e += (cur ? '' : '0') + '.'; }
+    else {
+      var curn = e.split(/[+\-×÷()]/).pop();
+      if (curn.indexOf('.') >= 0 && curn.split('.')[1].length >= 2) return;
+      if (e.replace(/[^0-9]/g, '').length >= 12) return;
+      if (k === '000' && (!curn || curn === '0')) return;
+      if (last === ')') e += '×';
+      if (curn === '0') e = e.slice(0, -1);
+      e += k;
+    }
+    d.expr = e; render();
+  }
+
+  function onItem(v) {
+    var d = S.draft; d.item = v;
+    // Keyboard first: the number in the words shows in the amount as it is typed;
+    // the words stay as typed until the line is added (nothing moves under the cursor).
+    if (S.words) {
+      var sp = splitAmount(v);
+      if (sp) { if (!d.fromText) { d.padExpr = d.expr; d.fromText = true; } d.expr = sp.expr; }
+      else if (d.fromText) { d.expr = d.padExpr || ''; d.fromText = false; d.padExpr = null; }
+    }
+    if (S.remember && S.variant !== 'buttons' && !d.person && !d.touched) {
+      var g = guess(v);
+      if (g && d.kind !== g) { d.kind = g; S.flash = true; }
+      else if (!g && d.kind !== d.base) { d.kind = d.base; S.flash = true; }
+    }
+    render();
+  }
+
+  function target(t) { return t === 'draft' ? S.draft : S.lines[t]; }
+
+  function chooseKind(kind, t) {
+    var obj = target(t);
+    if (S.words && t === 'draft' && S.screen === 'type') S.focusWhat = true;
+    if (K[kind].credit && !obj.person) { S.sheet = { type: 'people', q: '', then: { kind: kind, target: t } }; render(); return; }
+    obj.kind = kind;
+    if (t === 'draft') S.draft.touched = true;
+    else {
+      // A line turned into credit on Review gets its pay-by day and early price filled, as when typed.
+      if (K[kind].owed && !obj.due) { obj.due = dueOf(Object.assign({}, obj, { due: null, dueAuto: true })); obj.dueTerm = 'auto'; }
+      if (K[kind].early && !obj.earlySet) obj.early = earlyOf(Object.assign({}, obj, { earlyAuto: true }));
+    }
+    S.sheet = null; render();
+  }
+
+  function pickPerson(pid, then) {
+    S.sheet = null;
+    if (S.words && S.screen === 'type' && (!then || then.target === 'draft')) S.focusWhat = true;
+    if (then) {
+      var obj = target(then.target);
+      obj.person = pid; obj.kind = then.kind;
+      if (then.target === 'draft') { S.draft.touched = true; S.draft.dueAuto = true; S.draft.earlyAuto = true; S.draft.paid = 0; }
+      else { var l = obj; l.due = dueOf(Object.assign({}, l, { dueAuto: true })); l.early = earlyOf(Object.assign({}, l, { earlyAuto: true })); }
+      if (then.add) { render(); addLine(then.kind); return; }
+    } else {
+      var d = S.draft; d.person = pid;
+      d.dueAuto = true; d.earlyAuto = true; d.paid = 0;
+      // A person on the line: "they owe me" unless a person kind was chosen
+      // for this line. Switched visibly, never silently.
+      if (S.variant !== 'buttons' && !(d.touched && K[d.kind].credit) && d.kind !== 'owesMe') {
+        d.before = d.kind; d.kind = 'owesMe'; S.flash = true;
+      }
+    }
+    render();
+  }
+
+  function dropPerson() {
+    var d = S.draft; d.person = null;
+    if (S.words && S.screen === 'type') S.focusWhat = true;
+    if (K[d.kind].credit) { d.kind = d.before && !K[d.before].credit ? d.before : (K[d.kind].dir === 'in' ? 'sale' : 'expense'); S.flash = true; }
+    // With no one on the line, what it falls back to while typing can't need a person either.
+    if (K[d.base].credit) d.base = d.kind;
+    d.before = null; d.paid = 0;
+    S.sheet = null; render();
+  }
+
+  function addLine(kindOverride) {
+    commitText();
+    var d = S.draft; var a = amountOf(d);
+    if (!(a > 0)) return false;
+    var kind = kindOverride || d.kind;
+    if (K[kind].credit && !d.person) { S.sheet = { type: 'people', q: '', then: { kind: kind, target: 'draft', add: true } }; render(); return false; }
+    var dk = Object.assign({}, d, { kind: kind });
+    var line = {
+      kind: kind, amount: r2(a), currency: d.currency, person: d.person, item: d.item.trim(), day: d.day,
+      due: dueOf(dk), dueTerm: d.dueAuto ? 'auto' : d.dueTerm,
+      paid: K[kind].payable ? Math.min(d.paid || 0, a) : 0,
+      early: earlyOf(dk), earlySet: !d.earlyAuto,
+      repeat: canRepeat(dk) ? d.repeat : null
+    };
+    if (S.fromToday != null && d.editing == null && S.saved) { S.saved.repeats[S.fromToday].state = 'added'; S.fromToday = null; }
+    if (d.editing != null) { S.lines[d.editing] = line; S.recent = { verb: 'Just changed', i: d.editing }; }
+    else { S.lines.push(line); S.recent = { verb: 'Just added', i: S.lines.length - 1 }; }
+    if (S.remember && line.item && !line.person && !K[kind].credit) S.memory[line.item.toLowerCase()] = kind;
+    S.lastKind = kind;
+    S.draft = newDraft(kind, d.person, { currency: d.currency, day: d.day });
+    S.listOpen = false;
+    S.flashList = true;
+    if (S.words) S.focusWhat = true; // the keyboard stays up for the next line
+    render();
+    return true;
+  }
+
+  function editLine(i) {
+    var d = S.draft;
+    if (d.editing === i) { S.draft = newDraft(S.lastKind, d.person, { currency: d.currency, day: d.day }); render(); return; }
+    var l = S.lines[i];
+    S.draft = {
+      kind: l.kind, base: l.kind, person: l.person, expr: String(l.amount), item: l.item, currency: l.currency, day: l.day,
+      due: l.due, dueAuto: l.dueTerm === 'auto', dueTerm: l.dueTerm, paid: l.paid,
+      early: l.early, earlyAuto: !l.earlySet, repeat: l.repeat || null, editing: i, touched: true, before: null
+    };
+    S.listOpen = false;
+    render();
+  }
+
+  function removeLine(i) {
+    S.lines.splice(i, 1);
+    if (S.recent) { if (S.recent.i === i) S.recent = null; else if (S.recent.i > i) S.recent.i--; }
+    if (S.draft.editing === i) S.draft = newDraft(S.lastKind, S.draft.person, { currency: S.draft.currency, day: S.draft.day });
+    else if (S.draft.editing != null && S.draft.editing > i) S.draft.editing--;
+    if (!S.lines.length) S.listOpen = false;
+    render();
+  }
+
+  function goReview() {
+    if (S.variant !== 'buttons' && amountOf(S.draft) > 0 && !addLine()) return;
+    if (!S.lines.length) return;
+    S.screen = 'review'; S.sheet = null; render();
+  }
+
+  function save() {
+    var saved = { count: S.lines.length, slips: [] };
+    saved.repeats = S.lines.filter(function (l) { return l.repeat; }).map(function (l) { return { line: Object.assign({}, l), next: nextOccur(l.repeat, l.day), state: 'wait' }; });
+    // The chosen terms are kept on the contact, as today.
+    S.lines.forEach(function (l) {
+      var p = l.person ? P(l.person) : null;
+      if (!p) return;
+      if (l.dueTerm && typeof l.dueTerm === 'object') p.payIn = l.dueTerm;
+      if (l.earlySet) p.early = l.early;
+    });
+    // One slip per contact and currency who bought.
+    var bought = {};
+    S.lines.forEach(function (l, i) {
+      if (!l.person || (l.kind !== 'sale' && l.kind !== 'owesMe')) return;
+      var k = okey(l.person, l.currency);
+      (bought[k] = bought[k] || { pid: l.person, cur: l.currency, lines: [] }).lines.push(l);
+    });
+    Object.keys(bought).forEach(function (k) {
+      var b = bought[k];
+      b.after = balanceNow(b.pid, b.cur);
+      b.total = r2(b.lines.reduce(function (s, l) { return s + l.amount; }, 0));
+      b.paid = r2(b.lines.reduce(function (s, l) { return s + (l.kind === 'sale' ? l.amount : paidOf(l)); }, 0));
+      var owedL = b.lines.filter(function (l) { return l.kind === 'owesMe'; });
+      b.due = owedL.length ? owedL[0].due : null;
+      b.early = owedL.length ? earlyCalc(owedL[0]) : null;
+      if (owedL.length > 1 && b.early) {
+        var full = r2(owedL.reduce(function (s, l) { return s + owedPart(l); }, 0));
+        b.early = { pay: r2(full - r2(full * b.early.e.pct / 100)), by: b.early.by, e: b.early.e };
+      }
+      b.day = b.lines[0].day;
+      b.sent = false;
+      saved.slips.push(b);
+    });
+    // The book moves on.
+    S.people.forEach(function (p) {
+      Object.keys(CURS).forEach(function (cur) {
+        var b = balanceNow(p.id, cur);
+        if (b || p.bal[cur]) p.bal[cur] = b;
+      });
+    });
+    S.oldPaid = {};
+    S.saved = saved;
+    S.lines = []; S.recent = null; S.rvOpen = {};
+    S.screen = 'saved'; render();
+  }
+
+  // ---------- views: the typing screen ----------
+  function kindControl() {
+    var d = S.draft; var k = K[d.kind];
+    var who = pname(d.person);
+    var fl = S.flash ? ' flash' : '';
+    if (S.variant === 'chip') return '<button class="kchip ' + k.dir + fl + '" data-act="kinds" aria-haspopup="dialog" aria-label="What happened: ' + esc(k.name(who)) + ', change"><span class="kic">' + ICON['k_' + d.kind] + '</span><span class="kt">' + esc(k.chip) + '</span>' + ICON.chev + '</button>';
+    return '';
+  }
+
+  // The typing screen's quiet line: teal words, a tap on each opens its sheet.
+  function quietTerms(o) {
+    var k = K[o.kind];
+    var h = '';
+    if (o.person && k.owed) h += termsRows(o, k);
+    if (canRepeat(o)) h += '<button data-act="repeat">' + ICON.repeat + '<span>' + (o.repeat ? 'Repeats ' + esc(lc1(repeatText(o.repeat))) : 'Repeats?') + '</span></button>';
+    return h ? '<div class="qline">' + h + '</div>' : '';
+  }
+  function termsRows(o, k) {
+    var ec = earlyCalc(o);
+    var h = '';
+    h += '<button data-act="payby" data-t="draft">' + ICON.clock + '<span>' + payByWord(o.kind) + ' ' + esc(dayText(dueOf(o))) + (ec ? ', ' + money(ec.pay, o.currency) + ' if early' : '') + '</span></button>';
+    if (k.payable) {
+      var pd = paidOf(o);
+      h += '<button data-act="paid" data-t="draft">' + ICON.coins + '<span>' + (pd > 0 ? 'Paid ' + money(pd, o.currency) + ' now' : 'Paid some?') + '</span></button>';
+    }
+    return h;
+  }
+  function overWords(pid, cur, after) {
+    var p = P(pid); var lim = p && p.limit ? p.limit[cur] : null;
+    if (!lim || !(after > lim)) return '';
+    return ' <span class="over">That is ' + money(r2(after - lim), cur) + ' over the ' + money(lim, cur) + ' limit.</span>';
+  }
+  function limitWarn(pid, cur, after) {
+    var p = P(pid); var lim = p && p.limit ? p.limit[cur] : null;
+    if (!lim || !(after > lim)) return '';
+    return '<div class="warn"><b>Over ' + esc(p.name) + "'s limit.</b> This makes " + money(after, cur) + ', ' + money(r2(after - lim), cur) + ' over their ' + money(lim, cur) + ' limit.</div>';
+  }
+
+  function viewType() {
+    var d = S.draft; var k = K[d.kind];
+    var who = pname(d.person);
+    var a = amountOf(d);
+    var h = '';
+    // One row on top: the way out, what happened, and the day.
+    h += '<div class="top"><button class="round plain" data-act="closeEntry" aria-label="Close">' + ICON.x + '</button>' + kindControl() + '<span class="grow"></span>';
+    h += '<button class="daychip' + (sameDay(d.day, TODAY) ? '' : ' past') + '" data-act="day" aria-label="Day: ' + esc(dayText(d.day)) + ', change">' + ICON.cal + esc(dayText(d.day)) + '</button>';
+    h += '</div>';
+
+    h += '<div class="body" id="body">';
+    var dirClass = k.dir === 'in' ? ' in' : '';
+    h += '<div class="amtwrap"><div class="amount' + (d.expr ? dirClass : ' empty') + '">';
+    h += '<button class="curbtn" data-act="currency" aria-label="Currency: ' + esc(CURS[d.currency].name) + ', change">' + esc(CURS[d.currency].sym) + ICON.chev + '</button>';
+    var fig = typedFigure(d.expr);
+    var fit = fig.length <= 7 ? '' : fig.length <= 10 ? ' m' : fig.length <= 13 ? ' s' : ' xs';
+    h += '<button class="num' + fit + '" data-act="amount" aria-label="Amount">' + fig + '</button></div>';
+    if (hasOp(d.expr)) h += '<div class="expr">' + esc(d.expr.replace(/([+\-×÷])/g, ' $1 ')) + '</div>';
+    h += '</div>';
+
+    var offer = suggest(d.item);
+    // Who and what in one field: the person is a small tag at its start.
+    // Typing a name shows the people it could be under the field, like a search.
+    h += '<div class="entrywrap"><div class="entry">';
+    if (d.person) h += '<button class="tok" data-act="people" aria-label="Person: ' + esc(who) + ', change"><span class="av">' + esc(initials(who)) + '</span><span class="tn">' + esc(who) + '</span><span class="xs" data-act="dropPerson" aria-label="Take ' + esc(who) + ' off this line">' + ICON.x + '</span></button>';
+    else h += '<button class="tok empty" data-act="people">' + ICON.user + '<span class="tn">Who?</span></button>';
+    h += '<input class="what" id="what" type="text" autocomplete="off" enterkeyhint="done" placeholder="' + (S.words ? 'Like: rice 200' : 'What was it?') + '" value="' + esc(d.item) + '" aria-label="What was it?">';
+    // Keyboard first or pad first: one tap switches, and the entry opens that way next time.
+    h += S.words
+      ? '<button class="modebtn" data-act="mode" aria-label="Start with the number pad instead">' + ICON.calc + '</button>'
+      : '<button class="modebtn" data-act="mode" aria-label="Start with the keyboard instead">' + ICON.keyboard + '</button>';
+    h += '</div>';
+    if (offer.length) {
+      h += '<div class="sres" role="group" aria-label="People who match">' + offer.map(function (pid) {
+        var p = P(pid);
+        return '<button class="opt sopt" data-act="pickOffer" data-p="' + pid + '" aria-label="Put ' + esc(p.name) + ' on this line"><span class="av">' + esc(initials(p.name)) + '</span><span><span class="t">' + markName(p.name, hitWords(pid, d.item)) + '</span><span class="s">' + esc(personSub(pid, d.currency)) + '</span></span></button>';
+      }).join('') + '</div>';
+    }
+    h += '</div>';
+
+    if (S.modeSaid) {
+      S.modeSaid = false;
+      h += '<div class="note guess">' + (S.words ? 'Keyboard first. Write “rice 200”, press Enter. Next time it opens like this.' : 'Number pad first. Next time it opens like this.') + '</div>';
+    }
+    if (S.variant !== 'buttons') {
+      h += quietTerms(d);
+      var g = guess(d.item);
+      if (d.person && k.credit) {
+        var after = balanceAfterDraft();
+        h += '<div class="note">After saving, ' + oweWords(who, after, d.currency) + '.' + (k.eff > 0 ? overWords(d.person, d.currency, after) : '') + '</div>';
+      } else if (S.remember && !d.person && !d.touched && g && g === d.kind && d.item.trim()) {
+        h += '<div class="note guess">' + esc(K[g].short) + ', like last time.</div>';
+      }
+    }
+
+    h += '</div><div class="deck">';
+    h += addedLine(d);
+
+    if (!S.listOpen) {
+      h += '<div class="pad" role="group" aria-label="Number pad">';
+      // 16 keys: Add works out a sum, holding ⌫ clears.
+      [['7', ''], ['8', ''], ['9', ''], ['del', ''], ['4', ''], ['5', ''], ['6', ''], ['+', 'op'], ['1', ''], ['2', ''], ['3', ''], ['-', 'op'], ['.', ''], ['0', ''], ['000', ''], ['×', 'op']].forEach(function (kk) {
+        var lab = kk[0] === 'del' ? ICON.del : kk[0] === '-' ? '−' : kk[0] === '.' ? '<span class="kdot">.</span>' : kk[0];
+        h += '<button class="key ' + kk[1] + '" data-act="key" data-k="' + kk[0] + '" aria-label="' + (kk[0] === 'del' ? 'Delete, hold to clear' : kk[0] === '-' ? 'Minus' : kk[0] === '×' ? 'Times' : kk[0]) + '">' + lab + '</button>';
+      });
+      h += '</div>';
+    }
+
+    var editing = d.editing != null;
+    h += '<div class="actions">';
+    h += '<button class="btn soft" data-act="add"' + (a > 0 ? '' : ' disabled') + '>' + (editing ? 'Update' : 'Add') + '</button>';
+    h += '<button class="btn primary" data-act="review"' + (S.lines.length || a > 0 ? '' : ' disabled') + '>Review</button>';
+    h += '</div>';
+    h += '</div>';
+    return h;
+  }
+
+  // "3 added · Just added: …", one slim line that opens the "n added" sheet.
+  function addedLine(d) {
+    if (!S.lines.length) return '';
+    var rec = S.recent && S.lines[S.recent.i] ? S.recent : { verb: 'Last added', i: S.lines.length - 1 };
+    var rl = S.lines[rec.i];
+    var say = d.editing != null ? '<span class="jl">Changing a line</span>'
+      : '<span class="jl">' + rec.verb + ':</span> ' + esc(lineTitle(rl) + (rl.item ? ', ' + rl.item : '') + ', ' + money(rl.amount, rl.currency));
+    var h = '<div class="lslim' + (S.flashList ? ' flash' : '') + '" role="button" tabindex="0" data-act="toggleList" aria-haspopup="dialog">';
+    h += '<span class="lt2"><span class="n">' + S.lines.length + ' added</span> · ' + say + '</span>';
+    return h + '<span class="chev">' + ICON.chev + '</span></div>';
+  }
+
+  // A stand-in for the app's Today: its + opens the entry with the keyboard up.
+  function viewStart() {
+    var h = '<div class="top"><h1>Today</h1><button class="restart" data-act="restart">Start again</button></div>';
+    h += '<div class="body start"><div class="big">Nothing added yet</div>';
+    h += '<div class="sub">' + (S.words ? 'Tap + and write what you sold or spent with its amount, like “rice 200”, then press Enter.' : 'Tap + and type the amount on the pad, then what it was.') + '</div></div>';
+    h += '<div class="startbar"><button class="fabplus" data-act="openEntry" aria-label="Add">' + ICON.plus + '</button></div>';
+    return h;
+  }
+
+  // One added line, as it shows in the "Added" sheet: a tap changes it, × removes it.
+  function addedRow(l, i) {
+    var lk = K[l.kind]; var sub = lineSub(l);
+    var h = '<div class="line' + (S.draft.editing === i ? ' editing' : '') + '" role="button" tabindex="0" data-act="edit" data-i="' + i + '">';
+    h += '<span class="ic ' + lk.dir + '">' + ICON['k_' + l.kind] + '</span>';
+    h += '<span class="lt"><span class="t">' + esc(lineTitle(l)) + '</span>' + (sub ? '<span class="s">' + esc(sub) + '</span>' : '') + '</span>';
+    h += '<span class="la ' + lk.dir + '">' + money(l.amount, l.currency) + '</span>';
+    h += '<span class="x" role="button" tabindex="0" data-act="remove" data-i="' + i + '" aria-label="Remove this line">' + ICON.x + '</span>';
+    return h + '</div>';
+  }
+
+  function oweWords(name, b, cur) {
+    if (b > 0) return '<b>' + esc(name) + '</b> owes you <b>' + money(b, cur) + '</b>';
+    if (b < 0) return 'you owe <b>' + esc(name) + '</b> <b>' + money(-b, cur) + '</b>';
+    return 'nothing is owed between you and <b>' + esc(name) + '</b>';
+  }
+
+  // ---------- views: Review ----------
+  function perCur(list, f) {
+    var m = {}; list.forEach(function (l) { var v = f(l); if (v) m[l.currency] = r2((m[l.currency] || 0) + v); });
+    return Object.keys(m).map(function (c) { return money(m[c], c); });
+  }
+
+  function accountCards() {
+    // One card per contact and currency: what they will owe, what they owe
+    // now with its day, what is new, ONE pay-by day and "Paid some" for it,
+    // and the limit warning.
+    var keys = [];
+    S.lines.forEach(function (l) { if (l.person && K[l.kind].credit) { var k = okey(l.person, l.currency); if (keys.indexOf(k) < 0) keys.push(k); } });
+    if (!keys.length) return '';
+    var h = '<div class="secth">After you save</div>';
+    keys.forEach(function (k) {
+      var pid = k.split('|')[0], cur = k.split('|')[1];
+      var p = P(pid);
+      var was = wasOwed(pid, cur);
+      var net = balanceNow(pid, cur);
+      var owedIdx = []; S.lines.forEach(function (l, i) { if (l.person === pid && l.currency === cur && K[l.kind].owed) owedIdx.push(i); });
+      var fresh = r2(owedIdx.reduce(function (s, i) { return s + owedPart(S.lines[i]); }, 0));
+      var payIdx = owedIdx.filter(function (i) { return K[S.lines[i].kind].payable; });
+      var paidSum = r2(payIdx.reduce(function (s, i) { return s + paidOf(S.lines[i]); }, 0) + (S.oldPaid[k] || 0));
+      var due = p.due && p.due[cur];
+      h += '<div class="acct"><div class="head"><span class="av">' + esc(initials(p.name)) + '</span><div class="lt">';
+      h += '<div class="who2">' + esc(p.name) + '</div>';
+      if (net !== 0) h += '<div class="will">' + (net > 0 ? 'Will owe you' : 'You will owe') + '</div><div class="willv"' + (net > 0 ? ' style="color:var(--teal)"' : '') + '>' + money(Math.abs(net), cur) + '</div>';
+      else h += '<div class="will" style="color:var(--ink-2)">Nothing owed after this</div>';
+      h += '</div></div><div class="rule"></div>';
+      if (was !== 0) h += '<div class="sumrow"><span>' + (was > 0 ? 'Owes you now' : 'You owe now') + (due ? ' · due ' + esc(dayText(due)) : '') + '</span><b>' + money(Math.abs(was), cur) + '</b></div>';
+      if (fresh > 0) h += '<div class="sumrow"><span>New' + (owedIdx.length > 1 ? ' · ' + owedIdx.length + ' items' : '') + '</span><b>' + money(fresh, cur) + '</b></div>';
+      if (owedIdx.length) {
+        var first = S.lines[owedIdx[0]];
+        var et = earlyText(first);
+        h += '<div class="terms">';
+        h += '<button class="trow" data-act="payby" data-t="c:' + k + '">' + ICON.clock + '<span class="lt"><span class="t">' + payByWord(first.kind) + ' · ' + esc(dayText(first.due)) + '</span>' + (et ? '<span class="s">' + esc(et) + '</span>' : '') + '</span>' + ICON.right + '</button>';
+        if (payIdx.length) h += '<button class="trow" data-act="paid" data-t="c:' + k + '">' + ICON.coins + '<span class="lt"><span class="t">' + (paidSum > 0 ? 'Paid ' + money(paidSum, cur) : 'Paid some?') + '</span></span>' + ICON.right + '</button>';
+        h += '</div>';
+      }
+      h += limitWarn(pid, cur, net);
+      h += '</div>';
+    });
+    return h;
+  }
+
+  function viewReview() {
+    var h = '<div class="top"><button class="round" data-act="backType" aria-label="Back">' + ICON.back + '</button><h1>Review</h1></div>';
+    h += '<div class="body" id="body">';
+    var ins = perCur(S.lines, cashIn), outs = perCur(S.lines, cashOut);
+    if (ins.length || outs.length) {
+      h += '<div class="figs">';
+      if (ins.length) h += '<div class="fig"><div class="l">Money in</div><div class="v in">' + ins.join('<br>') + '</div></div>';
+      if (outs.length) h += '<div class="fig"><div class="l">Money out</div><div class="v">' + outs.join('<br>') + '</div></div>';
+      h += '</div>';
+    }
+    // What happened, one folded group per kind (with whom, for credit).
+    var groups = [];
+    ORDER.forEach(function (kid) {
+      var by = {};
+      S.lines.forEach(function (l, i) { if (l.kind !== kid) return; var key = K[kid].credit ? l.person : '_'; (by[key] = by[key] || []).push(i); });
+      Object.keys(by).forEach(function (key) { groups.push({ kind: kid, person: key === '_' ? null : key, idx: by[key] }); });
+    });
+    groups.forEach(function (g) {
+      var k = K[g.kind];
+      var gk = g.kind + ':' + (g.person || '');
+      var open = !!S.rvOpen[gk];
+      var title = k.credit ? k.name(pname(g.person)) : (g.kind === 'sale' ? 'Sales' : 'Expenses');
+      var tot = perCur(g.idx.map(function (i) { return S.lines[i]; }), function (l) { return l.amount; }).join(' · ');
+      h += '<div><button class="gh" data-act="rvGroup" data-g="' + esc(gk) + '" aria-expanded="' + open + '"><span class="ic ' + k.dir + '">' + ICON['k_' + g.kind] + '</span><span class="t">' + esc(title) + '</span><span class="n">' + g.idx.length + '</span><span class="v"' + (k.dir === 'in' ? ' style="color:var(--teal)"' : '') + '>' + tot + '</span><span class="chev">' + ICON.chev + '</span></button>';
+      if (open) {
+        h += '<div class="gl">';
+        g.idx.forEach(function (i) {
+          var l = S.lines[i]; var sub = lineSub(l);
+          h += '<button class="line" data-act="rvLine" data-i="' + i + '"><span class="lt"><span class="t">' + esc(l.item || k.sub) + '</span>' + (sub && sub !== l.item ? '<span class="s">' + esc(sub.replace(l.item ? l.item + ' · ' : '', '')) + '</span>' : '') + '</span><span class="la ' + k.dir + '">' + money(l.amount, l.currency) + '</span></button>';
+        });
+        h += '</div>';
+      }
+      h += '</div>';
+    });
+    h += accountCards();
+    h += '</div>';
+    h += '<div class="deck"><div class="actions"><button class="btn primary" data-act="save">Save ' + S.lines.length + (S.lines.length === 1 ? ' line' : ' lines') + '</button></div></div>';
+    return h;
+  }
+
+  // ---------- views: Saved and the slip ----------
+  function viewSaved() {
+    var sv = S.saved;
+    var h = '<div class="body first" id="body">';
+    h += '<div class="done"><span class="ok">' + ICON.check + '</span><h2>Saved</h2><p>' + sv.count + (sv.count === 1 ? ' line' : ' lines') + ' added.' + (sv.slips.length ? ' Send each person their slip.' : '') + '</p></div>';
+    sv.slips.forEach(function (b, i) {
+      var p = P(b.pid);
+      h += '<div class="srow"><span class="av">' + esc(initials(p.name)) + '</span><span class="lt"><span class="t">' + esc(p.name) + '</span>' + (b.sent ? '<span class="sent">Sent</span>' : '<span class="s">' + money(b.total, b.cur) + '</span>') + '</span><button class="btn soft small" data-act="openSlip" data-i="' + i + '">' + (b.sent ? 'Send again' : 'Send slip') + '</button></div>';
+    });
+    if (sv.repeats.length) {
+      h += '<div class="secth">Repeats</div>';
+      sv.repeats.forEach(function (r) {
+        var l = r.line; var k = K[l.kind];
+        h += '<div class="srow"><span class="ic ' + k.dir + '">' + ICON.repeat + '</span><span class="lt"><span class="t">' + esc(l.item || lineTitle(l)) + '</span><span class="s">Asks again ' + esc(dayWord(r.next)) + '</span></span><span class="la ' + k.dir + '">' + money(l.amount, l.currency) + '</span></div>';
+      });
+      h += '<button class="btn soft small" style="align-self:flex-start" data-act="seeToday">See it on Today</button>';
+    }
+    h += '</div><div class="deck"><div class="actions"><button class="btn primary" data-act="more">Add more</button></div></div>';
+    return h;
+  }
+
+  function viewToday() {
+    var h = '<div class="top"><button class="round" data-act="backSaved" aria-label="Back">' + ICON.back + '</button><h1>Today</h1></div><div class="body" id="body">';
+    h += '<div class="note">This is how Today asks on the day a line repeats. Nothing is added until you say so.</div>';
+    S.saved.repeats.forEach(function (r, i) {
+      var l = r.line; var k = K[l.kind];
+      var what = k.credit ? k.name(pname(l.person)) : k.short;
+      var title = l.item ? l.item.charAt(0).toUpperCase() + l.item.slice(1) : what;
+      h += '<div class="tcard"><div class="tdue">Due ' + esc(dayWord(r.next)) + '</div>';
+      h += '<div class="thead"><span class="ic ' + k.dir + '">' + ICON.repeat + '</span><span class="lt"><span class="t">' + esc(title) + '</span><span class="s">' + esc(what + ', ' + lc1(repeatText(l.repeat))) + '</span></span><span class="la ' + k.dir + '">' + money(l.amount, l.currency) + '</span></div>';
+      if (r.state === 'skipped') h += '<div class="note">Skipped. It asks again ' + esc(dayWord(nextOccur(l.repeat, r.next))) + '.</div>';
+      else if (r.state === 'added') h += '<div class="note guess">Added to your day.</div>';
+      else h += '<div class="tbtns"><button class="btn primary small" data-act="todayAdd" data-i="' + i + '">Add</button><button class="btn grey small" data-act="todaySkip" data-i="' + i + '">Not this time</button></div>';
+      h += '</div>';
+    });
+    return h + '</div>';
+  }
+
+  function viewSlip() {
+    var b = S.saved.slips[S.slipFor]; var p = P(b.pid);
+    var h = '<div class="top"><button class="round" data-act="backSaved" aria-label="Back">' + ICON.back + '</button><h1>Slip for ' + esc(p.name) + '</h1></div><div class="body" id="body">';
+    h += '<div class="slip"><div class="biz">Your shop</div><div class="meta">' + esc(dayText(b.day)) + ' · for ' + esc(p.name) + '</div><div class="rule"></div>';
+    b.lines.forEach(function (l) {
+      h += '<div class="sumrow"><span>' + esc(l.item || (l.kind === 'sale' ? 'Sale' : 'On credit')) + '</span><b>' + money(l.amount, l.currency) + '</b></div>';
+    });
+    h += '<div class="rule"></div><div class="sumrow"><span>Total</span><span class="tot">' + money(b.total, b.cur) + '</span></div>';
+    if (b.paid > 0) h += '<div class="sumrow"><span>Paid now</span><b>' + money(b.paid, b.cur) + '</b></div>';
+    var owedNow = r2(b.total - b.paid);
+    if (owedNow > 0) h += '<div class="sumrow"><span>To pay' + (b.due ? ' by ' + esc(dayText(b.due)) : '') + '</span><b>' + money(owedNow, b.cur) + '</b></div>';
+    if (b.early) h += '<div class="early">Pay by <b>' + esc(dayText(b.early.by)) + '</b> and pay <b>' + money(b.early.pay, b.cur) + '</b>, ' + b.early.e.pct + '% less.</div>';
+    if (b.after > 0) h += '<div class="sumrow"><span>In all, you owe</span><b>' + money(b.after, b.cur) + '</b></div>';
+    h += '</div></div><div class="deck"><div class="actions"><button class="btn primary" data-act="sendSlip">Send</button></div></div>';
+    return h;
+  }
+
+  // ---------- sheets ----------
+  function calendar(month, sel, min, max) {
+    var y = month.getFullYear(), m = month.getMonth();
+    var start = (new Date(y, m, 1).getDay() + 6) % 7;
+    var n = new Date(y, m + 1, 0).getDate();
+    var h = '<div class="cal"><div class="calhead"><button class="round" data-act="calMonth" data-d="-1" aria-label="Month before">' + ICON.left + '</button><b>' + month.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + '</b><button class="round" data-act="calMonth" data-d="1" aria-label="Month after">' + ICON.right + '</button></div><div class="calgrid">';
+    ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach(function (w) { h += '<span class="wd">' + w + '</span>'; });
+    for (var b = 0; b < start; b++) h += '<span></span>';
+    for (var dd = 1; dd <= n; dd++) {
+      var day = new Date(y, m, dd);
+      var off = (min && day < min) || (max && day > max);
+      h += '<button data-act="calPick" data-ts="' + day.getTime() + '" class="' + (sameDay(day, sel) ? 'on' : '') + (sameDay(day, TODAY) ? ' today' : '') + '"' + (off ? ' disabled' : '') + '>' + dd + '</button>';
+    }
+    return h + '</div></div>';
+  }
+
+  function sheetHead(title, back) {
+    return '<header>' + (back ? '<button class="round" data-act="sheetBack" aria-label="Back">' + ICON.back + '</button>' : '') + '<h2>' + esc(title) + '</h2><button class="round" data-act="closeSheet" aria-label="Close">' + ICON.x + '</button></header>';
+  }
+
+  // A pay-by / paid sheet works on the line being typed, or on all of a contact's lines.
+  function subject(t) {
+    if (typeof t === 'string' && t.indexOf('c:') === 0) {
+      var k = t.slice(2); var pid = k.split('|')[0], cur = k.split('|')[1];
+      var idx = []; S.lines.forEach(function (l, i) { if (l.person === pid && l.currency === cur && K[l.kind].owed) idx.push(i); });
+      return { contact: true, pid: pid, cur: cur, key: k, idx: idx, o: S.lines[idx[0]] };
+    }
+    return { contact: false, o: target(t) };
+  }
+  function setDue(t, day, term) {
+    var sj = subject(t);
+    if (sj.contact) sj.idx.forEach(function (i) { S.lines[i].due = day; S.lines[i].dueTerm = term || 'date'; });
+    else { sj.o.due = day; sj.o.dueAuto = false; sj.o.dueTerm = term || 'date'; }
+  }
+  function setEarly(t, e) {
+    var sj = subject(t);
+    if (sj.contact) sj.idx.forEach(function (i) { if (K[S.lines[i].kind].early) { S.lines[i].early = e; S.lines[i].earlySet = true; } });
+    else { sj.o.early = e; sj.o.earlyAuto = false; }
+  }
+
+  function viewSheet() {
+    var sh = S.sheet; if (!sh) return '';
+    var h = '<div class="scrim" data-act="closeSheet"><div class="sheet" role="dialog" aria-modal="true" data-act="noop">';
+
+    if (sh.type === 'added') {
+      h += sheetHead(S.lines.length + ' added') + '<div class="list">';
+      // Newest first: the one just added is where the eye lands.
+      for (var li = S.lines.length - 1; li >= 0; li--) h += addedRow(S.lines[li], li);
+      h += '</div>';
+    }
+
+    else if (sh.type === 'repeat') {
+      var rp = S.draft.repeat; var base = S.draft.day;
+      var wdNow = rp && rp.every === 'week' ? rp.wd : base.getDay();
+      var mdNow = rp && rp.every === 'month' ? rp.md : base.getDate();
+      h += sheetHead('Repeats') + '<div class="form"><div>';
+      [['none', 'No', 'Just this once'], ['day', 'Every day', ''], ['week', 'Every week', 'On ' + WDL[wdNow] + 's'], ['month', 'Every month', 'On the ' + (mdNow === 'last' ? 'last day' : ordinal(mdNow))]].forEach(function (o) {
+        var on = o[0] === 'none' ? !rp : !!rp && rp.every === o[0];
+        h += '<button class="opt" data-act="repPick" data-v="' + o[0] + '"><span><span class="t">' + o[1] + '</span>' + (o[2] ? '<span class="s">' + o[2] + '</span>' : '') + '</span>' + (on ? '<span class="tick">' + ICON.tick + '</span>' : '') + '</button>';
+      });
+      h += '</div>';
+      if (rp && rp.every === 'week') {
+        h += '<div class="lab">Which day</div><div class="chips">';
+        [1, 2, 3, 4, 5, 6, 0].forEach(function (w) { h += '<button class="chip' + (rp.wd === w ? ' on' : '') + '" data-act="repWd" data-v="' + w + '">' + WDL[w].slice(0, 3) + '</button>'; });
+        h += '</div>';
+      }
+      if (rp && rp.every === 'month') {
+        h += '<div class="lab">Which date</div><div class="repgrid">';
+        for (var md = 1; md <= 31; md++) h += '<button class="' + (rp.md === md ? 'on' : '') + '" data-act="repMd" data-v="' + md + '">' + md + '</button>';
+        h += '</div><div class="chips"><button class="chip' + (rp.md === 'last' ? ' on' : '') + '" data-act="repMd" data-v="last">Last day of the month</button></div>';
+      }
+      if (rp) h += '<div class="sub">On the day, Today asks you. Nothing is added by itself.</div>';
+      h += '<button class="btn primary" data-act="closeSheet">Done</button></div>';
+    }
+
+    else if (sh.type === 'kinds') {
+      var obj = target(sh.target);
+      var who = pname(obj.person);
+      h += sheetHead('What happened?') + '<div class="list">';
+      h += '<div class="grp">Paid now</div>';
+      ['sale', 'expense'].forEach(function (id) { h += kindOpt(id, who, obj.kind === id, sh.target); });
+      h += '<div class="grp">' + (who ? 'With ' + esc(who) : 'With someone') + '</div>';
+      ['owesMe', 'paidMe', 'iOwe', 'iPaid'].forEach(function (id) { h += kindOpt(id, who, obj.kind === id, sh.target); });
+      h += '<div class="grp">Loans</div>';
+      ['lent', 'borrowed'].forEach(function (id) { h += kindOpt(id, who, obj.kind === id, sh.target); });
+      h += '</div>';
+    }
+
+    else if (sh.type === 'people') {
+      var q = sh.q || ''; var ql = q.trim().toLowerCase();
+      h += sheetHead('Who?');
+      h += '<label class="search">' + ICON.search + '<input id="q" type="text" autocomplete="off" placeholder="Search or add a name" value="' + esc(q) + '" aria-label="Search or add a name"></label><div class="list">';
+      if (!sh.then && S.draft.person) h += '<button class="opt" data-act="dropPerson"><span class="av none">' + ICON.x + '</span><span><span class="t">No one</span><span class="s">Take ' + esc(pname(S.draft.person)) + ' off this line</span></span></button>';
+      S.people.filter(function (p) { return !ql || p.name.toLowerCase().indexOf(ql) >= 0; }).forEach(function (p) {
+        var s = personSub(p.id, S.draft.currency);
+        var on = S.draft.person === p.id && !sh.then;
+        h += '<button class="opt" data-act="pick" data-p="' + p.id + '"><span class="av">' + esc(initials(p.name)) + '</span><span><span class="t">' + esc(p.name) + '</span><span class="s">' + esc(s) + '</span></span>' + (on ? '<span class="tick">' + ICON.tick + '</span>' : '') + '</button>';
+      });
+      var exact = S.people.some(function (p) { return p.name.toLowerCase() === ql; });
+      if (ql && !exact) h += '<button class="opt" data-act="newContact"><span class="av add">' + ICON.plus + '</span><span><span class="t">New contact “' + esc(q.trim()) + '”</span></span></button>';
+      h += '</div>';
+    }
+
+    else if (sh.type === 'newContact') {
+      h += sheetHead('New contact', true) + '<div class="form">';
+      h += '<div class="field"><label for="nc-name">Name</label><input id="nc-name" type="text" autocomplete="off" value="' + esc(sh.name) + '"></div>';
+      h += '<div class="field"><label for="nc-phone">Phone number (you can leave it)</label><input id="nc-phone" type="tel" autocomplete="off" value="' + esc(sh.phone || '') + '"></div>';
+      h += '<button class="btn primary" data-act="saveContact">Save contact</button></div>';
+    }
+
+    else if (sh.type === 'day') {
+      var d0 = S.draft.day;
+      if (sh.view === 'cal') {
+        h += sheetHead('Pick a day', true) + '<div class="form">' + calendar(sh.month, d0, null, TODAY) + '</div>';
+      } else {
+        h += sheetHead('When was it?') + '<div class="list">';
+        [[TODAY, 'Today'], [addDays(TODAY, -1), 'Yesterday']].forEach(function (x) {
+          h += '<button class="opt" data-act="dayPick" data-ts="' + x[0].getTime() + '"><span><span class="t">' + x[1] + '</span><span class="s">' + x[0].toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + '</span></span>' + (sameDay(d0, x[0]) ? '<span class="tick">' + ICON.tick + '</span>' : '') + '</button>';
+        });
+        var other = !sameDay(d0, TODAY) && !sameDay(d0, addDays(TODAY, -1));
+        h += '<button class="opt" data-act="dayCal"><span><span class="t">Another day</span><span class="s">' + (other ? esc(dayText(d0)) : 'Pick it on the month') + '</span></span>' + (other ? '<span class="tick">' + ICON.tick + '</span>' : ICON.right) + '</button>';
+        h += '</div>';
+      }
+    }
+
+    else if (sh.type === 'currency') {
+      h += sheetHead('Currency') + '<div class="list">';
+      Object.keys(CURS).forEach(function (c) {
+        h += '<button class="opt" data-act="curPick" data-c="' + c + '"><span class="av add">' + esc(CURS[c].sym) + '</span><span><span class="t">' + esc(CURS[c].name) + '</span><span class="s">' + c + '</span></span>' + (S.draft.currency === c ? '<span class="tick">' + ICON.tick + '</span>' : '') + '</button>';
+      });
+      h += '</div>';
+    }
+
+    else if (sh.type === 'payby') {
+      var sj = subject(sh.target); var o = sj.o; var pp = P(o.person);
+      var due = sj.contact ? o.due : dueOf(o);
+      if (sh.view === 'cal') {
+        h += sheetHead('Pick a date', true) + '<div class="form">' + calendar(sh.month, due, o.day, null) + '</div>';
+      } else if (sh.view === 'early') {
+        var ec = earlyCalc(o); var cur = earlyOf(o);
+        h += sheetHead('Pay early, pay less', true) + '<div class="form">';
+        h += '<div><div class="big">' + (ec ? money(ec.pay, o.currency) : 'No early price') + '</div>' + (ec ? '<div class="sub">If paid by ' + esc(dayText(ec.by)) + ', instead of ' + money(owedPart(o), o.currency) + '</div>' : '') + '</div>';
+        var isUsual = cur && cur.pct === USUAL.early.pct && sameTerm(cur.within, USUAL.early.within);
+        h += '<div class="chips"><button class="chip' + (isUsual ? ' on' : '') + '" data-act="early" data-v="usual">Usual: ' + USUAL.early.pct + '% less within ' + termText(USUAL.early.within) + '</button></div>';
+        h += '<div class="lab">How much less</div><div class="chips"><button class="chip' + (!cur ? ' on' : '') + '" data-act="early" data-v="off">Off</button>';
+        EARLY_PCT.forEach(function (n) { h += '<button class="chip' + (cur && cur.pct === n ? ' on' : '') + '" data-act="early" data-v="pct:' + n + '">' + n + '%</button>'; });
+        h += '</div><div class="lab">If they pay within</div><div class="chips">';
+        EARLY_DAYS.forEach(function (n) { h += '<button class="chip' + (cur && cur.within.unit === 'day' && cur.within.n === n ? ' on' : '') + '" data-act="early" data-v="days:' + n + '"' + (cur ? '' : ' disabled style="opacity:.4"') + '>' + n + ' days</button>'; });
+        h += '</div><button class="btn primary" data-act="sheetBack">Done</button></div>';
+      } else {
+        var own = pp && pp.payIn ? { label: pp.name + ': ' + termText(pp.payIn), day: addTerm(o.day, pp.payIn), term: pp.payIn } : null;
+        var usual = { label: 'Usual: ' + termText(USUAL.payIn), day: addTerm(o.day, USUAL.payIn), term: USUAL.payIn };
+        var quick = [
+          { label: '1 week', day: addTerm(o.day, { n: 1, unit: 'week' }), term: { n: 1, unit: 'week' } },
+          { label: '2 weeks', day: addTerm(o.day, { n: 2, unit: 'week' }), term: { n: 2, unit: 'week' } },
+          { label: '1 month', day: addTerm(o.day, { n: 1, unit: 'month' }), term: { n: 1, unit: 'month' } },
+          { label: 'Month end', day: monthEnd(o.day), term: null }
+        ];
+        var all = [own, usual].concat(quick).filter(Boolean);
+        var days = all.filter(function (c, i) { return all.findIndex(function (x) { return sameDay(x.day, c.day); }) === i; });
+        var chosen = days.find(function (c) { return sameDay(c.day, due); });
+        var lim = pp && pp.limit ? pp.limit[o.currency] : null;
+        var why = [own && sameDay(own.day, due) ? pp.name + "'s terms" : sameDay(usual.day, due) ? 'Your usual terms' : '', lim ? 'Credit limit ' + money(lim, o.currency) : ''].filter(Boolean).join(' · ');
+        h += sheetHead(payByWord(o.kind)) + '<div class="form">';
+        h += '<div><div class="big">' + esc(dayText(due)) + '</div>' + (why ? '<div class="sub">' + esc(why) + '</div>' : '') + '</div>';
+        h += '<div class="chips">';
+        days.forEach(function (c, i) { h += '<button class="chip' + (chosen === c ? ' on' : '') + '" data-act="dueChip" data-i="' + i + '">' + esc(c.label) + '</button>'; });
+        h += '<button class="chip' + (!chosen ? ' on' : '') + '" data-act="dueCal">' + ICON.cal + 'Pick a date</button></div>';
+        S._dueChoices = days;
+        if (K[o.kind].early) {
+          var et = earlyText(o);
+          h += '<button class="prow" data-act="earlyOpen"><span class="ic">' + ICON.pct + '</span><span class="lt"><span class="t">Pay early, pay less</span><span class="s">' + esc(et || 'No early price') + '</span></span>' + ICON.right + '</button>';
+        }
+        h += '<button class="btn primary" data-act="closeSheet">Done</button></div>';
+      }
+    }
+
+    else if (sh.type === 'paid') {
+      var sp = subject(sh.target);
+      var max = paidMax(sp);
+      var typed = sh.typed;
+      var shown = Math.min(evalExpr(typed) || 0, max);
+      var cur2 = sp.contact ? sp.cur : sp.o.currency;
+      h += sheetHead('Paid now') + '<div class="form">';
+      h += '<div class="chips">';
+      [['All', max], ['Half', r2(max / 2)], ['None', 0]].forEach(function (c) { h += '<button class="chip' + (shown === c[1] ? ' on' : '') + '" data-act="paidChip" data-v="' + c[1] + '">' + c[0] + '</button>'; });
+      h += '</div><div><div class="big">' + money(shown, cur2) + '</div><div class="sub">of ' + money(max, cur2) + (sp.contact && sheetOld(sp) > 0 ? ', what they owed before is paid first' : '') + '</div></div>';
+      h += '<div class="pad3">';
+      ['7', '8', '9', '4', '5', '6', '1', '2', '3', '.', '0', 'del'].forEach(function (n) { h += '<button class="key" data-act="paidKey" data-k="' + n + '" aria-label="' + (n === 'del' ? 'Delete' : n) + '">' + (n === 'del' ? ICON.del : n) + '</button>'; });
+      h += '</div><button class="btn primary" data-act="paidDone">Done</button></div>';
+    }
+
+    return h + '</div></div>';
+  }
+  function kindOpt(id, who, on, t) {
+    var k = K[id];
+    return '<button class="opt" data-act="pickKind" data-k="' + id + '" data-t="' + t + '"><span class="ic ' + k.dir + '">' + ICON['k_' + id] + '</span><span><span class="t">' + esc(k.name(who)) + '</span><span class="s">' + esc(k.sub) + '</span></span>' + (on ? '<span class="tick">' + ICON.tick + '</span>' : '') + '</button>';
+  }
+  // From a contact's card, "Paid some" reaches what they owed before too, oldest first.
+  function sheetOld(sp) {
+    var was = wasOwed(sp.pid, sp.cur);
+    var dir = S.lines[sp.idx[0]] ? K[S.lines[sp.idx[0]].kind].eff : 0;
+    return (dir > 0 && was > 0) ? was : (dir < 0 && was < 0) ? -was : 0;
+  }
+  function paidMax(sp) {
+    if (!sp.contact) return amountOf(sp.o);
+    var lines = sp.idx.filter(function (i) { return K[S.lines[i].kind].payable; });
+    return r2(sheetOld(sp) + lines.reduce(function (s, i) { return s + S.lines[i].amount; }, 0));
+  }
+  function applyPaid(sp, v) {
+    if (!sp.contact) { sp.o.paid = v; return; }
+    var old = Math.min(v, sheetOld(sp)); var rest = r2(v - old);
+    S.oldPaid[sp.key] = old;
+    sp.idx.forEach(function (i) {
+      var l = S.lines[i]; if (!K[l.kind].payable) return;
+      l.paid = Math.min(l.amount, rest); rest = r2(rest - l.paid);
+    });
+  }
+
+  // ---------- render ----------
+  var app = document.getElementById('app');
+  var coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function render() {
+    var ae = document.activeElement;
+    var focusId = ae && ae.id && (ae.id === 'what' || ae.id === 'q' || ae.id === 'nc-name' || ae.id === 'nc-phone') ? ae.id : null;
+    var caret = focusId ? ae.selectionStart : null;
+    var body = document.getElementById('body');
+    var keep = body ? body.scrollTop : 0;
+
+    var h = S.screen === 'start' ? viewStart() : S.screen === 'type' ? viewType() : S.screen === 'review' ? viewReview() : S.screen === 'slip' ? viewSlip() : S.screen === 'today' ? viewToday() : viewSaved();
+    app.innerHTML = h + viewSheet();
+
+    var nb = document.getElementById('body');
+    if (nb) nb.scrollTop = keep;
+    // A sheet takes the keyboard away from the field behind it; on a computer
+    // the name search is ready to type in, on a phone the list stays in view.
+    if (S.sheet && focusId === 'what') focusId = null;
+    if (S.sheet && S.sheet.type === 'people' && S.sheet.justOpened && !coarse) focusId = 'q';
+    if (S.sheet) S.sheet.justOpened = false;
+    if (S.dropFocus) { S.dropFocus = false; if (focusId === 'what') focusId = null; }
+    if (S.focusWhat) { S.focusWhat = false; if (!S.sheet && S.screen === 'type') focusId = 'what'; }
+    if (focusId) {
+      var el = document.getElementById(focusId);
+      if (el) { el.focus(); try { var c = caret == null ? el.value.length : caret; el.setSelectionRange(c, c); } catch (e) {} }
+    }
+    var ew = app.querySelector('.entrywrap');
+    if (ew && document.activeElement && document.activeElement.id === 'what') ew.classList.add('open');
+    if (S.flash || S.flashList) {
+      S.flash = false; S.flashList = false;
+      setTimeout(function () { app.querySelectorAll('.flash').forEach(function (f) { f.classList.remove('flash'); }); }, 1000);
+    }
+  }
+
+  // ---------- events ----------
+  app.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-act]');
+    if (!t || !app.contains(t)) return;
+    var act = t.getAttribute('data-act');
+    if (act === 'noop') { e.stopPropagation(); return; }
+    e.stopPropagation();
+    if (t.disabled) return;
+    if (act !== 'dropPerson' && document.activeElement && document.activeElement.id === 'what') document.activeElement.blur();
+    var i = Number(t.getAttribute('data-i'));
+    var sh = S.sheet;
+    switch (act) {
+      case 'key': if (S._held) { S._held = false; break; } padKey(t.getAttribute('data-k')); break;
+      case 'closeEntry': S.lines = []; S.recent = null; S.oldPaid = {}; S.listOpen = false; S.draft = newDraft('sale', null, {}); S.screen = 'start'; render(); break;
+      case 'restart': fresh(); syncGuide(); render(); break;
+      case 'openEntry': S.screen = 'type'; if (S.words) S.focusWhat = true; render(); break;
+      case 'mode': {
+        commitText();
+        S.words = !S.words; keepMode();
+        if (S.words) S.focusWhat = true; else S.dropFocus = true;
+        S.modeSaid = true; render(); break;
+      }
+      case 'amount': if (S.listOpen) { S.listOpen = false; render(); } break;
+      case 'toggleList': S.sheet = { type: 'added' }; render(); break;
+      case 'repeat': S.sheet = { type: 'repeat' }; render(); break;
+      case 'repPick': {
+        var rv = t.getAttribute('data-v'); var bd = S.draft.day;
+        S.draft.repeat = rv === 'none' ? null : rv === 'day' ? { every: 'day' } : rv === 'week' ? { every: 'week', wd: bd.getDay() } : { every: 'month', md: bd.getDate() };
+        render(); break;
+      }
+      case 'repWd': S.draft.repeat = { every: 'week', wd: Number(t.getAttribute('data-v')) }; render(); break;
+      case 'repMd': { var mv = t.getAttribute('data-v'); S.draft.repeat = { every: 'month', md: mv === 'last' ? 'last' : Number(mv) }; render(); break; }
+      case 'seeToday': S.screen = 'today'; render(); break;
+      case 'todaySkip': S.saved.repeats[i].state = 'skipped'; render(); break;
+      case 'todayAdd': {
+        var tl = S.saved.repeats[i].line;
+        S.fromToday = i; S.screen = 'type'; S.lines = []; S.recent = null; S.oldPaid = {}; S.listOpen = false;
+        S.draft = newDraft(tl.kind, tl.person, { currency: tl.currency });
+        S.draft.expr = String(tl.amount); S.draft.item = tl.item; S.draft.touched = true;
+        render(); break;
+      }
+      case 'kinds': S.sheet = { type: 'kinds', target: 'draft' }; render(); break;
+      case 'kind': chooseKind(t.getAttribute('data-k'), 'draft'); break;
+      case 'pickKind': { var tg = t.getAttribute('data-t'); chooseKind(t.getAttribute('data-k'), tg === 'draft' ? 'draft' : Number(tg)); break; }
+      case 'people': S.sheet = { type: 'people', q: '', justOpened: true }; render(); break;
+      case 'pick': pickPerson(t.getAttribute('data-p'), sh && sh.then); break;
+      case 'pickOffer': {
+        var op = t.getAttribute('data-p');
+        if (S.words) commitText();
+        S.draft.item = stripWords(S.draft.item, hitWords(op, S.draft.item));
+        // Keyboard first keeps the keyboard (Enter adds); pad first lets it go so Add shows.
+        if (!S.words) S.dropFocus = true;
+        pickPerson(op, null); break;
+      }
+      case 'newContact': S.sheet = { type: 'newContact', name: sh.q.trim(), phone: '', then: sh.then, from: sh }; render(); break;
+      case 'saveContact': {
+        var nm = (document.getElementById('nc-name').value || '').trim();
+        if (!nm) break;
+        var id = 'p' + Date.now();
+        S.people.push({ id: id, name: nm, bal: {}, due: {} });
+        pickPerson(id, sh.then);
+        break;
+      }
+      case 'dropPerson': dropPerson(); break;
+      case 'add': addLine(); break;
+      case 'addAs': addLine(t.getAttribute('data-k')); break;
+      case 'edit': S.sheet = null; editLine(i); break;
+      case 'remove': if (S.lines.length <= 1) S.sheet = null; removeLine(i); break;
+      case 'review': goReview(); break;
+      case 'backType': S.screen = 'type'; if (S.words) S.focusWhat = true; render(); break;
+      case 'rvGroup': { var g = t.getAttribute('data-g'); S.rvOpen[g] = !S.rvOpen[g]; render(); break; }
+      case 'rvLine': S.sheet = { type: 'kinds', target: i }; render(); break;
+      case 'save': save(); break;
+      case 'more': S.screen = 'type'; S.listOpen = false; S.draft = newDraft(S.lastKind, null, { currency: S.draft.currency }); if (S.words) S.focusWhat = true; render(); break;
+      case 'openSlip': S.slipFor = i; S.screen = 'slip'; render(); break;
+      case 'sendSlip': S.saved.slips[S.slipFor].sent = true; S.screen = 'saved'; render(); break;
+      case 'backSaved': S.screen = 'saved'; render(); break;
+      case 'day': S.sheet = { type: 'day', view: 'main' }; render(); break;
+      case 'dayPick': S.draft.day = new Date(Number(t.getAttribute('data-ts'))); S.sheet = null; render(); break;
+      case 'dayCal': S.sheet = { type: 'day', view: 'cal', month: new Date(S.draft.day.getFullYear(), S.draft.day.getMonth(), 1) }; render(); break;
+      case 'currency': S.sheet = { type: 'currency' }; render(); break;
+      case 'curPick': S.draft.currency = t.getAttribute('data-c'); S.sheet = null; render(); break;
+      case 'payby': { var tt = t.getAttribute('data-t'); S.sheet = { type: 'payby', view: 'main', target: tt === 'draft' ? 'draft' : tt }; render(); break; }
+      case 'dueChip': { var c = S._dueChoices[i]; setDue(sh.target, c.day, c.term || 'date'); render(); break; }
+      case 'dueCal': { var o = subject(sh.target).o; var dd = (subject(sh.target).contact ? o.due : dueOf(o)) || TODAY; sh.view = 'cal'; sh.month = new Date(dd.getFullYear(), dd.getMonth(), 1); render(); break; }
+      case 'earlyOpen': sh.view = 'early'; render(); break;
+      case 'early': {
+        var v = t.getAttribute('data-v'); var cur = earlyOf(subject(sh.target).o);
+        var next = v === 'off' ? null : v === 'usual' ? { pct: USUAL.early.pct, within: USUAL.early.within }
+          : v.indexOf('pct:') === 0 ? { pct: Number(v.slice(4)), within: cur ? cur.within : USUAL.early.within }
+          : { pct: cur ? cur.pct : USUAL.early.pct, within: { n: Number(v.slice(5)), unit: 'day' } };
+        setEarly(sh.target, next); render(); break;
+      }
+      case 'calMonth': sh.month = new Date(sh.month.getFullYear(), sh.month.getMonth() + Number(t.getAttribute('data-d')), 1); render(); break;
+      case 'calPick': {
+        var day = new Date(Number(t.getAttribute('data-ts')));
+        if (sh.type === 'day') { S.draft.day = day; S.sheet = null; }
+        else { setDue(sh.target, day, 'date'); sh.view = 'main'; }
+        render(); break;
+      }
+      case 'paid': { var pt = t.getAttribute('data-t'); var tg2 = pt === 'draft' ? 'draft' : pt; var sp = subject(tg2); var now = sp.contact ? r2((S.oldPaid[sp.key] || 0) + sp.idx.reduce(function (s, j) { return s + paidOf(S.lines[j]); }, 0)) : paidOf(sp.o); S.sheet = { type: 'paid', target: tg2, typed: now ? String(now) : '' }; render(); break; }
+      case 'paidChip': sh.typed = String(Number(t.getAttribute('data-v')) || ''); render(); break;
+      case 'paidKey': {
+        var k = t.getAttribute('data-k'); var s = sh.typed;
+        if (k === 'del') s = s.slice(0, -1);
+        else if (k === '.') { if (s.indexOf('.') < 0) s = (s || '0') + '.'; }
+        else { if (s.indexOf('.') >= 0 && s.split('.')[1].length >= 2) break; if (s === '0') s = ''; s += k; }
+        sh.typed = s; render(); break;
+      }
+      case 'paidDone': { var sp2 = subject(sh.target); applyPaid(sp2, Math.min(evalExpr(sh.typed) || 0, paidMax(sp2))); S.sheet = null; render(); break; }
+      case 'sheetBack':
+        if (sh.type === 'newContact') S.sheet = sh.from;
+        else sh.view = 'main';
+        render(); break;
+      case 'closeSheet': S.sheet = null; render(); break;
+    }
+  });
+  app.addEventListener('focusin', function (e) {
+    if (e.target.id === 'what') { var w = e.target.closest('.entrywrap'); if (w) w.classList.add('open'); }
+  });
+  app.addEventListener('focusout', function (e) {
+    if (e.target.id !== 'what') return;
+    setTimeout(function () {
+      var a = document.activeElement;
+      if (a && a.id === 'what') return;
+      var w = app.querySelector('.entrywrap'); if (w) w.classList.remove('open');
+      if (S.words && S.draft && S.draft.fromText && S.screen === 'type') { commitText(); render(); }
+    }, 200);
+  });
+  // A press on a result keeps the cursor in the field, so the list stays until the tap lands.
+  app.addEventListener('mousedown', function (e) { if (e.target.closest('.sres, .modebtn')) e.preventDefault(); });
+  var holdTimer = null;
+  app.addEventListener('pointerdown', function (e) {
+    S._held = false;
+    if (!e.target.closest('[data-act="key"][data-k="del"]')) return;
+    holdTimer = setTimeout(function () { S._held = true; padKey('C'); }, 550);
+  });
+  ['pointerup', 'pointercancel'].forEach(function (ev) { app.addEventListener(ev, function () { clearTimeout(holdTimer); }, true); });
+  app.addEventListener('input', function (e) {
+    if (e.isComposing) { if (e.target.id === 'what') S.draft.item = e.target.value; return; }
+    if (e.target.id === 'what') onItem(e.target.value);
+    if (e.target.id === 'q' && S.sheet) { S.sheet.q = e.target.value; render(); }
+    if (e.target.id === 'nc-name' && S.sheet) S.sheet.name = e.target.value;
+    if (e.target.id === 'nc-phone' && S.sheet) S.sheet.phone = e.target.value;
+  });
+  app.addEventListener('compositionend', function (e) {
+    if (e.target.id === 'what') onItem(e.target.value);
+    if (e.target.id === 'q' && S.sheet) { S.sheet.q = e.target.value; render(); }
+  });
+  app.addEventListener('keydown', function (e) {
+    if (e.target.id === 'what' && e.key === 'Enter') {
+      e.preventDefault();
+      // Keyboard first: Enter adds the line and keeps the keyboard; with no amount yet it steps aside for the pad.
+      if (S.words && amountOf(S.draft) > 0) addLine();
+      else { commitText(); e.target.blur(); render(); }
+    }
+    if (e.target.id === 'q' && e.key === 'Enter') {
+      e.preventDefault();
+      var first = app.querySelector('.sheet [data-act="pick"], .sheet [data-act="newContact"]');
+      if (first) first.click();
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"]')) { e.preventDefault(); e.target.click(); }
+  });
+  // On a computer: the keyboard types on the pad too.
+  document.addEventListener('keydown', function (e) {
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag === 'INPUT' || S.screen !== 'type' || S.sheet) {
+      if (e.key === 'Escape' && S.sheet) { S.sheet = null; render(); }
+      return;
+    }
+    if (S.words && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { var wf = document.getElementById('what'); if (wf) { wf.focus(); return; } }
+    var map = { '*': '×', 'x': '×', '+': '+', '-': '-', '.': '.', 'Delete': 'C' };
+    if (/^[0-9]$/.test(e.key)) { padKey(e.key); e.preventDefault(); }
+    else if (map[e.key]) { padKey(map[e.key]); e.preventDefault(); }
+    else if (e.key === 'Backspace') { padKey('del'); e.preventDefault(); }
+    else if (e.key === 'Enter' && S.variant !== 'buttons' && !e.target.closest('button')) { addLine(); e.preventDefault(); }
+  });
+
+  // ---------- the guide ----------
+  function syncGuide() {
+    document.getElementById('remember').setAttribute('aria-pressed', String(S.remember));
+  }
+  document.getElementById('remember').addEventListener('click', function () { S.remember = !S.remember; syncGuide(); render(); });
+  document.getElementById('again').addEventListener('click', function () { fresh(); syncGuide(); render(); });
+
+  fresh(); syncGuide(); render();
+})();
+</script>
