@@ -103,7 +103,7 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible { outli
 .alsolist li::before { content: ""; position: absolute; left: 3px; top: 12px; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); opacity: 0.55; }
 
 /* Decisions: folded until asked for; each one reads decision, then reason */
-.gl .line .go { color: var(--ink-3); display: grid; place-items: center; flex: none; margin-left: -4px; }
+.gl .line .go { color: var(--ink-3); display: grid; place-items: center; flex: none; }
 .dec summary { list-style: none; display: flex; align-items: center; gap: 16px; cursor: pointer; background: var(--white); border-radius: 20px; padding: 18px 22px; }
 .dec summary::-webkit-details-marker { display: none; }
 .dec summary > span:first-child { flex: 1; min-width: 0; }
@@ -1872,7 +1872,7 @@ button, [role="button"], input { touch-action: manipulation; }
 </script>
 <script>
 (function () {
-  var BUILD = '20261208095411';
+  var BUILD = '20261208095509';
   function check() {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
