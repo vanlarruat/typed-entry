@@ -361,6 +361,9 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible { outli
 .acct .willv { font-size: 24px; line-height: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .sumrow { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
 .sumrow b { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Card amounts end in the same column as Review's list amounts: that column sits
+   28px in from the edge (16 chevron + 12 gap); the card's own edge is 17px (16 + border). */
+.acct .sumrow { padding-right: 11px; }
 .rule { height: 1px; background: var(--line); }
 
 /* The Today card that asks on the day a line repeats */
@@ -1872,7 +1875,7 @@ button, [role="button"], input { touch-action: manipulation; }
 </script>
 <script>
 (function () {
-  var BUILD = '20261208095509';
+  var BUILD = '20261208095637';
   function check() {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
