@@ -432,6 +432,12 @@ button, [role="button"] { -webkit-tap-highlight-color: transparent; }
   .qline button:hover span { text-decoration: underline; text-underline-offset: 3px; }
 }
 /* What changed by itself shows as a short tint that settles, not a glowing ring. */
+/* Movement to try (8 Dec 2026): the chip's words change in place; numbers travel. */
+.top .kchip { position: relative; overflow: hidden; }
+.kt-old { position: absolute; white-space: nowrap; pointer-events: none; }
+.ghost { position: absolute; z-index: 40; pointer-events: none; white-space: nowrap; display: flex; align-items: center; transform-origin: left center; font-family: var(--font); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ghost-num { color: var(--teal); }
+.ghost-drop.in { color: var(--teal); }
 .flash { animation: settle 900ms cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes settle { from { background-color: var(--tint-2); } }
 @media (prefers-reduced-motion: reduce) {
@@ -480,6 +486,16 @@ button, [role="button"], input { touch-action: manipulation; }
         <div class="platform"><span class="pn">Android, Chrome</span>Tap <b>⋮</b> at the top right, then <b>Add to home screen</b> (or <b>Install app</b>).</div>
       </div>
       <p class="after">It then opens full screen from its own icon, like an app. What you type stays on your phone only; <b>Start again</b> on its first page clears it.</p>
+    </section>
+
+    <section class="gsec">
+      <h2>New to feel: three movements</h2>
+      <ul class="alsolist">
+        <li><b>The chip changes by itself</b> — write “transport”, or pick a person: the old words slide out, the new slide in, with a short teal glow.</li>
+        <li><b>The number jumps up</b> — keyboard first, write “rice 200”, then close the keyboard or tap a key: the 200 rises into the amount.</li>
+        <li><b>Add</b> — the amount drops into the “added” line and the count rises in.</li>
+      </ul>
+      <p>Turned off when your phone asks for less motion. Tell us which ones feel right.</p>
     </section>
 
     <section class="gsec">
@@ -533,7 +549,7 @@ button, [role="button"], input { touch-action: manipulation; }
         <div class="ditem"><p class="d">Each person chooses, and the entry remembers it.</p><p class="r">Pad first is the default.</p></div>
         <div class="ditem"><p class="d">Keyboard first is for people who can’t start with the number.</p><p class="r">For some, the amount doesn’t come until they have written what it was: they think “rice”, then “200”. I asked my sisters, and that is how they work: the number won’t come first unless they type the words first. Brains are different, so the entry doesn’t force one order.</p></div>
         <div class="ditem"><p class="d">They are not alone.</p><p class="r">In DayTwo’s own records, people write words with almost every cash sale (96%), and when they type freely, the words come first 85% of the time (“rice 200”, not “200 rice”).</p></div>
-        <div class="ditem"><p class="d">In keyboard first, the number in the words goes to the amount.</p><p class="r">“rice 200” puts 200 in the amount, the last number wins (“rice 5 kg 200” is 200), and Enter adds while the keyboard stays. With the pad, a number in the words stays a word, as in today’s app.</p></div>
+        <div class="ditem"><p class="d">In keyboard first, the number in the words goes to the amount.</p><p class="r">“rice 200” puts 200 in the amount, and the last number wins (“rice 5 kg 200” is 200). The keyboard’s ✓ only puts the keyboard away; Add adds (owner: “I just wanted to close the keyboard”). With the pad, a number in the words stays a word, as in today’s app.</p></div>
       </div>
       <div class="dgroup">
         <h3>What you added</h3>
@@ -915,6 +931,7 @@ button, [role="button"], input { touch-action: manipulation; }
 
   // ---------- actions ----------
   function padKey(k) {
+    noteJump();
     commitText();
     S.listOpen = false;
     var d = S.draft; var e = d.expr;
@@ -1013,6 +1030,11 @@ button, [role="button"], input { touch-action: manipulation; }
     if (!(a > 0)) return false;
     var kind = kindOverride || d.kind;
     if (K[kind].credit && !d.person) { S.sheet = { type: 'people', q: '', then: { kind: kind, target: 'draft', add: true } }; render(); return false; }
+    var numEl = app.querySelector('.amount .num');
+    if (numEl && !calm) {
+      var nr = relRect(numEl);
+      S.drop = { text: money(a, d.currency), x: nr.x, cy: nr.y + nr.h / 2, fontSize: parseFloat(getComputedStyle(numEl).fontSize), inn: K[kind].dir === 'in' };
+    }
     var dk = Object.assign({}, d, { kind: kind });
     var line = {
       kind: kind, amount: r2(a), currency: d.currency, person: d.person, item: d.item.trim(), day: d.day,
@@ -1188,7 +1210,7 @@ button, [role="button"], input { touch-action: manipulation; }
 
     if (S.modeSaid) {
       S.modeSaid = false;
-      h += '<div class="note guess">' + (S.words ? 'Keyboard first. Write “rice 200”, press Enter. Next time it opens like this.' : 'Number pad first. Next time it opens like this.') + '</div>';
+      h += '<div class="note guess">' + (S.words ? 'Keyboard first. Write “rice 200” and the 200 goes up to the amount. Next time it opens like this.' : 'Number pad first. Next time it opens like this.') + '</div>';
     }
     if (S.variant !== 'buttons') {
       h += quietTerms(d);
@@ -1239,7 +1261,7 @@ button, [role="button"], input { touch-action: manipulation; }
   function viewStart() {
     var h = '<div class="top"><h1>Today</h1><button class="restart" data-act="restart">Start again</button></div>';
     h += '<div class="body start"><div class="big">Nothing added yet</div>';
-    h += '<div class="sub">' + (S.words ? 'Tap + and write what you sold or spent with its amount, like “rice 200”, then press Enter.' : 'Tap + and type the amount on the pad, then what it was.') + '</div></div>';
+    h += '<div class="sub">' + (S.words ? 'Tap + and write what you sold or spent with its amount, like “rice 200”, then tap Add.' : 'Tap + and type the amount on the pad, then what it was.') + '</div></div>';
     h += '<div class="startbar"><button class="fabplus" data-act="openEntry" aria-label="Add">' + ICON.plus + '</button></div>';
     return h;
   }
@@ -1617,7 +1639,84 @@ button, [role="button"], input { touch-action: manipulation; }
   // ---------- render ----------
   var app = document.getElementById('app');
   var coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  // ── Movement (8 Dec 2026, to try): only to show what changed, never to decorate;
+  // short, nothing waits for it, and none at all when the phone asks for less motion. ──
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+  function stage() { return document.querySelector('.device') || document.body; }
+  function relRect(el) {
+    var s0 = stage().getBoundingClientRect(); var r0 = el.getBoundingClientRect();
+    return { x: r0.left - s0.left, y: r0.top - s0.top, w: r0.width, h: r0.height };
+  }
+  function ghost(text, x, cy, fontSize, cls) {
+    var g = document.createElement('div');
+    g.className = 'ghost ' + (cls || '');
+    g.textContent = text;
+    g.style.fontSize = fontSize + 'px';
+    g.style.height = Math.round(fontSize * 1.3) + 'px';
+    g.style.left = x + 'px';
+    g.style.top = Math.round(cy - fontSize * 0.65) + 'px';
+    stage().appendChild(g);
+    return g;
+  }
+  var measurer = document.createElement('canvas').getContext('2d');
+  // Keyboard first: where the number sits in the field, so it can rise from there.
+  function noteJump() {
+    var d = S.draft; var inp = document.getElementById('what');
+    if (calm || !inp || !d || !d.fromText) return;
+    var t = asciiDigits(d.item || ''); var m = t.match(TAIL); var idx = -1, len = 0;
+    if (m) { idx = t.lastIndexOf(m[2]); len = m[2].length; }
+    else { var h0 = t.match(HEAD); if (h0) { idx = t.indexOf(h0[1]); len = h0[1].length; } }
+    if (idx < 0) return;
+    var cs = getComputedStyle(inp); measurer.font = cs.font;
+    var r0 = relRect(inp);
+    var x = r0.x + parseFloat(cs.paddingLeft) + measurer.measureText(d.item.slice(0, idx)).width - inp.scrollLeft;
+    S.jump = { text: d.item.substr(idx, len), x: x, cy: r0.y + r0.h / 2, fontSize: parseFloat(cs.fontSize) };
+  }
+  // 1 · The chip changes: old words out, new words in; a teal glow when the app did it.
+  function moveChip(nc, before, auto) {
+    var kt = nc.querySelector('.kt'); if (!kt) return;
+    var w1 = nc.offsetWidth;
+    nc.animate([{ width: before.w + 'px' }, { width: w1 + 'px' }], { duration: 280, easing: EASE });
+    var o = document.createElement('span'); o.className = 'kt kt-old'; o.textContent = before.text;
+    o.style.left = kt.offsetLeft + 'px'; o.style.top = kt.offsetTop + 'px'; nc.appendChild(o);
+    o.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-120%)', opacity: 0 }], { duration: 220, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }).onfinish = function () { o.remove(); };
+    kt.animate([{ transform: 'translateY(120%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: 70, easing: EASE, fill: 'backwards' });
+    var ic = nc.querySelector('.kic'); if (ic) ic.animate([{ transform: 'scale(0.4) rotate(-30deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: 70, easing: EASE, fill: 'backwards' });
+    if (auto) nc.animate([{ boxShadow: '0 0 0 0 rgba(0, 94, 119, 0.32)' }, { boxShadow: '0 0 0 9px rgba(0, 94, 119, 0)' }], { duration: 700, easing: 'ease-out' });
+  }
+  // 2 · The number rises out of the words into the amount.
+  function moveJump(j) {
+    var num = app.querySelector('.amount .num'); if (!num) return;
+    var to = relRect(num); var fs = parseFloat(getComputedStyle(num).fontSize);
+    var g = ghost(j.text, j.x, j.cy, j.fontSize, 'ghost-num');
+    var dx = to.x - j.x, dy = (to.y + to.h / 2) - j.cy;
+    g.animate([
+      { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+      { transform: 'translate(' + (dx * 0.5) + 'px, ' + (dy * 0.62) + 'px) scale(' + (1 + (fs / j.fontSize - 1) * 0.5) + ')', opacity: 1, offset: 0.55 },
+      { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + (fs / j.fontSize) + ')', opacity: 0 },
+    ], { duration: 460, easing: EASE, fill: 'forwards' }).onfinish = function () { g.remove(); };
+    num.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }, { transform: 'scale(1)' }], { duration: 280, delay: 330, easing: 'ease-out' });
+  }
+  // 3 · Add: the line drops into "n added", the count rises in, "Just added" fades in.
+  function moveDrop(dr) {
+    var slim = app.querySelector('.lslim'); var n = slim && slim.querySelector('.n'); if (!n) return;
+    var to = relRect(n);
+    var g = ghost(dr.text, dr.x, dr.cy, dr.fontSize, 'ghost-drop' + (dr.inn ? ' in' : ''));
+    var dx = to.x - dr.x, dy = (to.y + to.h / 2) - dr.cy;
+    g.animate([
+      { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+      { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(0.26)', opacity: 0.15 },
+    ], { duration: 440, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'forwards' }).onfinish = function () { g.remove(); };
+    n.animate([{ transform: 'translateY(70%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 330, easing: EASE, fill: 'backwards' });
+    var jl = slim.querySelector('.jl'); if (jl) jl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 420, fill: 'backwards' });
+    var num = app.querySelector('.amount .num'); if (num) num.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 180, fill: 'backwards' });
+  }
+
   function render() {
+    var oldChip = app.querySelector('.top .kchip');
+    var chipBefore = oldChip && oldChip.querySelector('.kt') ? { text: oldChip.querySelector('.kt').textContent, w: oldChip.offsetWidth } : null;
+    var autoChip = !!S.flash;
     var ae = document.activeElement;
     var focusId = ae && ae.id && (ae.id === 'what' || ae.id === 'q' || ae.id === 'nc-name' || ae.id === 'nc-phone') ? ae.id : null;
     var caret = focusId ? ae.selectionStart : null;
@@ -1642,6 +1741,14 @@ button, [role="button"], input { touch-action: manipulation; }
     }
     var ew = app.querySelector('.entrywrap');
     if (ew && document.activeElement && document.activeElement.id === 'what') ew.classList.add('open');
+    if (!calm && S.screen === 'type') {
+      var nc = app.querySelector('.top .kchip');
+      var nt = nc && nc.querySelector('.kt');
+      if (nc && nt && chipBefore && chipBefore.text !== nt.textContent) moveChip(nc, chipBefore, autoChip);
+      if (S.jump) moveJump(S.jump);
+      if (S.drop) moveDrop(S.drop);
+    }
+    S.jump = null; S.drop = null;
     if (S.flash || S.flashList) {
       S.flash = false; S.flashList = false;
       setTimeout(function () { app.querySelectorAll('.flash').forEach(function (f) { f.classList.remove('flash'); }); }, 1000);
@@ -1777,7 +1884,7 @@ button, [role="button"], input { touch-action: manipulation; }
       var a = document.activeElement;
       if (a && a.id === 'what') return;
       var w = app.querySelector('.entrywrap'); if (w) w.classList.remove('open');
-      if (S.words && S.draft && S.draft.fromText && S.screen === 'type') { commitText(); render(); }
+      if (S.words && S.draft && S.draft.fromText && S.screen === 'type') { noteJump(); commitText(); render(); }
     }, 200);
   });
   // A press on a result keeps the cursor in the field, so the list stays until the tap lands.
@@ -1803,9 +1910,9 @@ button, [role="button"], input { touch-action: manipulation; }
   app.addEventListener('keydown', function (e) {
     if (e.target.id === 'what' && e.key === 'Enter') {
       e.preventDefault();
-      // Keyboard first: Enter adds the line and keeps the keyboard; with no amount yet it steps aside for the pad.
-      if (S.words && amountOf(S.draft) > 0) addLine();
-      else { commitText(); e.target.blur(); render(); }
+      // The keyboard's ✓ only puts the keyboard away — never adds (owner, 8 Dec 2026). Add adds.
+      e.stopPropagation();
+      noteJump(); commitText(); e.target.blur(); render();
     }
     if (e.target.id === 'q' && e.key === 'Enter') {
       e.preventDefault();
@@ -1816,6 +1923,8 @@ button, [role="button"], input { touch-action: manipulation; }
   });
   // On a computer: the keyboard types on the pad too.
   document.addEventListener('keydown', function (e) {
+    // A key pressed in a field belongs to the field (its ✓ only closes the keyboard).
+    if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') return;
     var tag = (document.activeElement && document.activeElement.tagName) || '';
     if (tag === 'INPUT' || S.screen !== 'type' || S.sheet) {
       if (e.key === 'Escape' && S.sheet) { S.sheet = null; render(); }
@@ -1853,7 +1962,7 @@ button, [role="button"], input { touch-action: manipulation; }
 </script>
 <script>
 (function () {
-  var BUILD = '20261208095902';
+  var BUILD = '20261208113314';
   function check() {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
