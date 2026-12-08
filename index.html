@@ -103,6 +103,7 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible { outli
 .plain li::before { content: ""; position: absolute; left: 3px; top: 12px; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); opacity: 0.55; }
 
 /* Decisions: folded until asked for; each one reads decision, then reason */
+.gl .line .go { color: var(--ink-3); display: grid; place-items: center; flex: none; margin-left: -4px; }
 .dec summary { list-style: none; display: flex; align-items: center; gap: 16px; cursor: pointer; background: var(--white); border-radius: 20px; padding: 18px 22px; }
 .dec summary::-webkit-details-marker { display: none; }
 .dec summary > span:first-child { flex: 1; min-width: 0; }
@@ -503,7 +504,7 @@ button, [role="button"], input { touch-action: manipulation; }
 
     <section class="gsec">
       <details class="dec">
-      <summary><span><span class="dt">Decisions so far, and why</span><span class="ds">30 decisions, each with its reason</span></span><span class="dc"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></span></summary>
+      <summary><span><span class="dt">Decisions so far, and why</span><span class="ds">32 decisions, each with its reason</span></span><span class="dc"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></span></summary>
       <div class="dgroup">
         <h3>Saying what happened</h3>
         <div class="ditem"><p class="d">The chip at the top says what happened.</p><p class="r">Nothing is guessed from a minus sign. People never type signs, so expenses were saved as sales.</p></div>
@@ -546,6 +547,11 @@ button, [role="button"], input { touch-action: manipulation; }
         <div class="ditem"><p class="d">The pay-by day and the early price come from the person.</p><p class="r">Or from the usual terms, already filled in.</p></div>
         <div class="ditem"><p class="d">Paid some? from a person’s card pays the old debt first.</p><p class="r">That is the way people settle.</p></div>
         <div class="ditem"><p class="d">Over the limit shows as amber words in the “After saving” line.</p><p class="r">Not a box: the screen was too busy.</p></div>
+      </div>
+      <div class="dgroup">
+        <h3>Review</h3>
+        <div class="ditem"><p class="d">A person’s card always adds up: owes now + new − paid now = will owe.</p><p class="r">Paid from the card goes to the old debt first, and the card didn’t show it, so “New ฿500” with ฿100 paid didn’t add up to what they will owe. Now “Paid now” is its own row, and Money in counts it, wherever it was set.</p></div>
+        <div class="ditem"><p class="d">Tap a line on Review to change it, the amount too.</p><p class="r">It opens in the entry as “Changing a line”; Update brings you back to Review, and × leaves it as it was. Changing an amount from Review was hard before.</p></div>
       </div>
       <div class="dgroup">
         <h3>Repeats</h3>
@@ -1018,7 +1024,7 @@ button, [role="button"], input { touch-action: manipulation; }
       repeat: canRepeat(dk) ? d.repeat : null
     };
     if (S.fromToday != null && d.editing == null && S.saved) { S.saved.repeats[S.fromToday].state = 'added'; S.fromToday = null; }
-    if (d.editing != null) { S.lines[d.editing] = line; S.recent = { verb: 'Just changed', i: d.editing }; }
+    if (d.editing != null) { S.lines[d.editing] = line; S.recent = { verb: 'Just changed', i: d.editing }; if (S.fromReview) { S.fromReview = false; S.screen = 'review'; } }
     else { S.lines.push(line); S.recent = { verb: 'Just added', i: S.lines.length - 1 }; }
     if (S.remember && line.item && !line.person && !K[kind].credit) S.memory[line.item.toLowerCase()] = kind;
     S.lastKind = kind;
@@ -1258,6 +1264,16 @@ button, [role="button"], input { touch-action: manipulation; }
   }
 
   // ---------- views: Review ----------
+  // A payment toward what a person owed before (made from their card on Review),
+  // as a stand-in line so Money in / out count it.
+  function oldPayments(dir) {
+    return Object.keys(S.oldPaid).filter(function (k) { return S.oldPaid[k] > 0; }).map(function (k) {
+      var pid = k.split('|')[0], cur = k.split('|')[1];
+      var l = S.lines.filter(function (x) { return x.person === pid && x.currency === cur && K[x.kind].payable; })[0];
+      if (!l || K[l.kind].dir !== dir) return null;
+      return { kind: dir === 'in' ? 'paidMe' : 'iPaid', amount: S.oldPaid[k], currency: cur };
+    }).filter(Boolean);
+  }
   function perCur(list, f) {
     var m = {}; list.forEach(function (l) { var v = f(l); if (v) m[l.currency] = r2((m[l.currency] || 0) + v); });
     return Object.keys(m).map(function (c) { return money(m[c], c); });
@@ -1277,7 +1293,7 @@ button, [role="button"], input { touch-action: manipulation; }
       var was = wasOwed(pid, cur);
       var net = balanceNow(pid, cur);
       var owedIdx = []; S.lines.forEach(function (l, i) { if (l.person === pid && l.currency === cur && K[l.kind].owed) owedIdx.push(i); });
-      var fresh = r2(owedIdx.reduce(function (s, i) { return s + owedPart(S.lines[i]); }, 0));
+      var fresh = r2(owedIdx.reduce(function (s, i) { return s + amountOf(S.lines[i]); }, 0));
       var payIdx = owedIdx.filter(function (i) { return K[S.lines[i].kind].payable; });
       var paidSum = r2(payIdx.reduce(function (s, i) { return s + paidOf(S.lines[i]); }, 0) + (S.oldPaid[k] || 0));
       var due = p.due && p.due[cur];
@@ -1288,6 +1304,7 @@ button, [role="button"], input { touch-action: manipulation; }
       h += '</div></div><div class="rule"></div>';
       if (was !== 0) h += '<div class="sumrow"><span>' + (was > 0 ? 'Owes you now' : 'You owe now') + (due ? ' · due ' + esc(dayText(due)) : '') + '</span><b>' + money(Math.abs(was), cur) + '</b></div>';
       if (fresh > 0) h += '<div class="sumrow"><span>New' + (owedIdx.length > 1 ? ' · ' + owedIdx.length + ' items' : '') + '</span><b>' + money(fresh, cur) + '</b></div>';
+      if (paidSum > 0) h += '<div class="sumrow"><span>Paid now</span><b>−' + money(paidSum, cur) + '</b></div>';
       if (owedIdx.length) {
         var first = S.lines[owedIdx[0]];
         var et = earlyText(first);
@@ -1305,7 +1322,7 @@ button, [role="button"], input { touch-action: manipulation; }
   function viewReview() {
     var h = '<div class="top"><button class="round" data-act="backType" aria-label="Back">' + ICON.back + '</button><h1>Review</h1></div>';
     h += '<div class="body" id="body">';
-    var ins = perCur(S.lines, cashIn), outs = perCur(S.lines, cashOut);
+    var ins = perCur(S.lines.concat(oldPayments('in')), cashIn), outs = perCur(S.lines.concat(oldPayments('out')), cashOut);
     if (ins.length || outs.length) {
       h += '<div class="figs">';
       if (ins.length) h += '<div class="fig"><div class="l">Money in</div><div class="v in">' + ins.join('<br>') + '</div></div>';
@@ -1330,7 +1347,7 @@ button, [role="button"], input { touch-action: manipulation; }
         h += '<div class="gl">';
         g.idx.forEach(function (i) {
           var l = S.lines[i]; var sub = lineSub(l);
-          h += '<button class="line" data-act="rvLine" data-i="' + i + '"><span class="lt"><span class="t">' + esc(l.item || k.sub) + '</span>' + (sub && sub !== l.item ? '<span class="s">' + esc(sub.replace(l.item ? l.item + ' · ' : '', '')) + '</span>' : '') + '</span><span class="la ' + k.dir + '">' + money(l.amount, l.currency) + '</span></button>';
+          h += '<button class="line" data-act="rvLine" data-i="' + i + '"><span class="lt"><span class="t">' + esc(l.item || k.sub) + '</span>' + (sub && sub !== l.item ? '<span class="s">' + esc(sub.replace(l.item ? l.item + ' · ' : '', '')) + '</span>' : '') + '</span><span class="la ' + k.dir + '">' + money(l.amount, l.currency) + '</span><span class="go">' + ICON.right + '</span></button>';
         });
         h += '</div>';
       }
@@ -1663,7 +1680,10 @@ button, [role="button"], input { touch-action: manipulation; }
     var sh = S.sheet;
     switch (act) {
       case 'key': if (S._held) { S._held = false; break; } padKey(t.getAttribute('data-k')); break;
-      case 'closeEntry': S.lines = []; S.recent = null; S.oldPaid = {}; S.listOpen = false; S.draft = newDraft('sale', null, {}); S.screen = 'start'; render(); break;
+      case 'closeEntry':
+        // Changing a line from Review: × lets the change go and goes back there.
+        if (S.fromReview) { S.fromReview = false; S.draft = newDraft(S.lastKind, null, { currency: S.draft.currency }); S.screen = 'review'; render(); break; }
+        S.lines = []; S.recent = null; S.oldPaid = {}; S.listOpen = false; S.draft = newDraft('sale', null, {}); S.screen = 'start'; render(); break;
       case 'restart': fresh(); syncGuide(); render(); break;
       case 'openEntry': S.screen = 'type'; if (S.words) S.focusWhat = true; render(); break;
       case 'mode': {
@@ -1719,9 +1739,9 @@ button, [role="button"], input { touch-action: manipulation; }
       case 'edit': S.sheet = null; editLine(i); break;
       case 'remove': if (S.lines.length <= 1) S.sheet = null; removeLine(i); break;
       case 'review': goReview(); break;
-      case 'backType': S.screen = 'type'; if (S.words) S.focusWhat = true; render(); break;
+      case 'backType': S.fromReview = false; S.screen = 'type'; if (S.words) S.focusWhat = true; render(); break;
       case 'rvGroup': { var g = t.getAttribute('data-g'); S.rvOpen[g] = !S.rvOpen[g]; render(); break; }
-      case 'rvLine': S.sheet = { type: 'kinds', target: i }; render(); break;
+      case 'rvLine': S.fromReview = true; S.screen = 'type'; editLine(i); break;
       case 'save': save(); break;
       case 'more': S.screen = 'type'; S.listOpen = false; S.draft = newDraft(S.lastKind, null, { currency: S.draft.currency }); if (S.words) S.focusWhat = true; render(); break;
       case 'openSlip': S.slipFor = i; S.screen = 'slip'; render(); break;
