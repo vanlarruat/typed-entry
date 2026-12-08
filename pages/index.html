@@ -463,6 +463,11 @@ button, [role="button"] { -webkit-tap-highlight-color: transparent; }
 .rv { padding-top: 14px; gap: 14px; }
 .secth { display: flex; align-items: center; gap: 8px; }
 .secth .cnt { color: var(--ink-3); font-weight: 500; font-size: 15px; }
+/* A section heading with one plain sentence under it: what the lines below need from you. */
+.sect { display: flex; flex-direction: column; }
+.sect .secth { margin-bottom: 0; }
+.sect.after { margin-top: 14px; }
+.secsub { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--ink-2); }
 .notice { background: var(--amber-bg); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; color: var(--amber); font-size: 14px; line-height: 20px; }
 .notice b { font-weight: 600; }
 .nbtns { display: flex; gap: 8px; }
@@ -558,7 +563,7 @@ button, [role="button"], input { touch-action: manipulation; }
 
     <section class="gsec">
       <details class="dec">
-      <summary><span><span class="dt">Decisions so far, and why</span><span class="ds">10 decisions, each with its reason</span></span><span class="dc"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></span></summary>
+      <summary><span><span class="dt">Decisions so far, and why</span><span class="ds">11 decisions, each with its reason</span></span><span class="dc"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></span></summary>
       <div class="dgroup">
         <h3>What you see</h3>
         <div class="ditem"><p class="d">The page is on top when the review opens.</p><p class="r">You check a line against what was written. Today the page is a small tilted picture one tap away, and lines are judged without it.</p></div>
@@ -569,6 +574,7 @@ button, [role="button"], input { touch-action: manipulation; }
       </div>
       <div class="dgroup">
         <h3>What is asked</h3>
+        <div class="ditem"><p class="d">Two headings: “To check”, then “Ready to save”.</p><p class="r">Without a heading of their own, the lines Bizzy was sure of seemed to sit under “To check” (owner: confused by the sections that need no check). Each heading says in one sentence what its lines need from you, and the “Ready to save” count is the number on the Save button.</p></div>
         <div class="ditem"><p class="d">Only what Bizzy could not tell is asked, first, with its guesses as one-tap chips.</p><p class="r">One tap answers it and the line flies into its group. “More” opens every kind (I owe them, paid back, loans) — today they hide behind “Change details”.</p></div>
         <div class="ditem"><p class="d">The page’s total is checked per kind, live.</p><p class="r">Today it adds sales and expenses together. Checked as you answer, it points at the wrong answer (“Sales add up to ฿520; the page says ฿490”).</p></div>
         <div class="ditem"><p class="d">A line already saved is left out, not deleted.</p><p class="r">“Leave it out” moves it to a folded group, and “Put back” brings it back — a repeat Bizzy guessed wrong is never lost.</p></div>
@@ -824,9 +830,11 @@ button, [role="button"], input { touch-action: manipulation; }
       h += '<div class="notice"><div class="nt"><b>Looks already saved.</b> ' + esc(dups[0].dup) + '.</div><div class="nbtns"><button class="btn soft small" data-act="dupOut">Leave it out</button><button class="btn grey small" data-act="dupKeep">Save it again</button></div></div>';
     }
     if (cs.length) {
-      h += '<div class="secth">To check <span class="cnt">' + cs.length + '</span></div>';
+      h += '<div class="sect"><div class="secth">To check <span class="cnt">' + cs.length + '</span></div><p class="secsub">Bizzy could not tell what these are. One tap each.</p></div>';
       cs.forEach(function (l) { h += checkRow(l); });
     }
+    // Everything Bizzy was sure of sits under its own heading, so it never reads as part of "To check".
+    if (gs.length) h += '<div class="sect' + (cs.length ? ' after' : '') + '"><div class="secth">Ready to save <span class="cnt">' + ready().length + '</span></div><p class="secsub">' + (cs.length ? 'Bizzy is sure of these. Tap one to change it.' : 'Nothing left to check. Tap a line to change it.') + '</p></div>';
     gs.forEach(function (g) {
       var k = K[g.kind];
       h += '<div class="grp2" data-group="' + g.key + '"><div class="gh2"><span class="ic ' + k.dir + '">' + ICON['k_' + g.kind] + '</span><span class="t">' + esc(groupTitle(g)) + '</span><span class="n">' + g.lines.length + '</span><span class="v ' + k.dir + '">' + money(sum(g.lines)) + '</span></div>';
@@ -835,7 +843,10 @@ button, [role="button"], input { touch-action: manipulation; }
       });
       if (g.kind === PAGE_TOTAL.kind) {
         var tc = totalCheck();
-        h += '<div class="tcheck' + (tc.ok ? ' ok' : tc.waiting ? '' : ' off') + '">' + (tc.ok ? ICON.tick : ICON.warn) + '<span>' + (tc.ok ? 'Matches the page: ' + esc(PAGE_TOTAL.label.toLowerCase()) + ' ' + money(PAGE_TOTAL.amount) : 'Sales add up to ' + money(tc.sum) + '; the page says ' + money(PAGE_TOTAL.amount) + '.') + '</span></div>';
+        // The page's total counts every line written, so a line left out is named, not hidden.
+        var outK = leftOut().filter(function (l) { return l.kind === PAGE_TOTAL.kind; });
+        var okText = 'Matches the page: ' + PAGE_TOTAL.label.toLowerCase() + ' ' + money(PAGE_TOTAL.amount) + (outK.length ? ', counting ' + outK.map(function (l) { return l.words; }).join(', ') + ' (left out)' : '');
+        h += '<div class="tcheck' + (tc.ok ? ' ok' : tc.waiting ? '' : ' off') + '">' + (tc.ok ? ICON.tick : ICON.warn) + '<span>' + esc(tc.ok ? okText : 'Sales add up to ' + money(tc.sum) + '; the page says ' + money(PAGE_TOTAL.amount) + '.') + '</span></div>';
       }
       h += '</div>';
     });
@@ -1106,7 +1117,7 @@ button, [role="button"], input { touch-action: manipulation; }
 </script>
 <script>
 (function () {
-  var BUILD = '20261208145834';
+  var BUILD = '20261208151324';
   function check() {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
       v = (v || '').trim();
