@@ -1870,3 +1870,19 @@ button, [role="button"], input { touch-action: manipulation; }
   })();
 })();
 </script>
+<script>
+(function () {
+  var BUILD = '20261208094938';
+  function check() {
+    fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
+      v = (v || '').trim();
+      if (!v || v === BUILD) return;
+      var want = 'v=' + v;
+      if (location.search.indexOf(want) >= 0) return;
+      location.replace('./?' + want);
+    }).catch(function () {});
+  }
+  check();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });
+})();
+</script>
