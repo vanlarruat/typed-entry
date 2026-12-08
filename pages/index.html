@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pages read">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Pages Bizzy Read</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Caveat:wght@500&display=swap">
+<style>
+/* Layout: a working phone beside a short guide. The phone copies DayTwo's own
+   look (brand teal, white, Inter, soft grey keys). One light theme on purpose:
+   it previews the app as it looks today. */
+:root {
+  color-scheme: light;
+  --teal: #005E77;
+  --teal-d: #004F64;
+  --tint: #E6F0F3;
+  --tint-2: #CCE2E8;
+  --aqua: rgba(20, 219, 219, 0.5);
+  --ink: #1A1F22;
+  --ink-2: #5B656C;
+  --ink-3: #7C868D;
+  --ink-4: #A7AFB5;
+  --line: #E8EBED;
+  --soft: #F1F3F4;
+  --white: #FFFFFF;
+  --ground: #E9EEF0;
+  --deck: #F2F4F5;
+  --amber-bg: #FFF5E0;
+  --amber: #8A5300;
+  --veil: rgba(15, 19, 22, 0.38);
+  --font: Inter, 'Noto Sans Myanmar', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+html, body { height: 100%; }
+body { background: var(--ground); color: var(--ink); font-family: var(--font); font-size: 15px; -webkit-font-smoothing: antialiased; }
+button { font-family: var(--font); cursor: pointer; }
+button:focus-visible, input:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+.page {
+  min-height: 100%; box-sizing: border-box;
+  display: flex; gap: 72px; justify-content: center; align-items: flex-start;
+  padding-block: 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- The guide: one column of notes beside the phone ---------- */
+.guide { flex: 0 1 540px; min-width: 340px; display: flex; flex-direction: column; padding-top: 18px; font-size: 17px; line-height: 28px; color: var(--ink-2); }
+.guide b { color: var(--ink); font-weight: 600; }
+.guide h1 { font-size: 40px; line-height: 46px; font-weight: 600; letter-spacing: -0.8px; color: var(--ink); margin: 0; text-wrap: balance; }
+.guide .lede { margin: 16px 0 0; font-size: 19px; line-height: 30px; text-wrap: pretty; }
+.guide h2 { font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.3px; color: var(--ink); margin: 0; }
+.gsec { margin-top: 56px; }
+.gsec > p { margin: 8px 0 0; }
+.rule { border: 0; border-top: 1px solid rgba(26, 31, 34, 0.09); margin: 0; }
+/* What to type, shown as typed */
+.say { display: inline-block; padding: 0 8px; margin: 0 1px; border-radius: 8px; background: var(--white); box-shadow: inset 0 0 0 1px rgba(26, 31, 34, 0.1); color: var(--ink); font-weight: 600; line-height: 26px; white-space: nowrap; }
+
+/* Try it on your phone */
+.test { margin-top: 36px; background: var(--white); border-radius: 24px; padding: 24px; }
+.test > p { margin: 6px 0 0; }
+.testrow { display: flex; gap: 20px; align-items: center; margin-top: 18px; }
+.qr { flex: none; width: 124px; height: 124px; }
+.qr img, .qr canvas { width: 124px !important; height: 124px !important; display: block; }
+.qr:empty { display: none; }
+.testlink { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.openphone { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 176px; padding: 0 26px; text-decoration: none; font-size: 17px; flex: none; }
+.test .url { font-size: 15px; line-height: 22px; overflow-wrap: anywhere; user-select: all; }
+.test .qrhint { font-size: 15px; line-height: 22px; }
+.platforms { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+.platform { background: var(--soft); border-radius: 16px; padding: 14px 16px; font-size: 16px; line-height: 25px; }
+.platform .pn { display: block; color: var(--ink); font-weight: 600; margin-bottom: 4px; }
+.test .after { margin-top: 16px; font-size: 16px; line-height: 25px; }
+@media (hover: none) { .qr, .qrhint { display: none; } }
+@media (max-width: 1000px) { .platforms { grid-template-columns: 1fr; } }
+
+/* While you try it: start again, remember items */
+.tryhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.again { flex: none; height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--white); color: var(--teal-d); font-weight: 600; font-size: 15px; }
+@media (hover: hover) { .again:hover { background: var(--tint); } }
+.toggle { display: flex; gap: 14px; align-items: flex-start; background: none; border: 0; padding: 0; margin-top: 14px; text-align: left; color: inherit; font-size: inherit; line-height: 25px; }
+.switch { flex: none; width: 46px; height: 28px; border-radius: 999px; background: var(--ink-4); position: relative; transition: background 150ms; margin-top: 0; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--white); transition: transform 150ms; }
+.toggle[aria-pressed="true"] .switch { background: var(--teal); }
+.toggle[aria-pressed="true"] .switch::after { transform: translateX(18px); }
+.toggle .t { display: block; color: var(--ink); font-weight: 600; }
+.toggle .s { display: block; color: var(--ink-2); font-size: 16px; }
+
+/* Also in the sketch */
+.alsolist { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.alsolist li { position: relative; padding-left: 20px; }
+.alsolist li::before { content: ""; position: absolute; left: 3px; top: 12px; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); opacity: 0.55; }
+
+/* Decisions: folded until asked for; each one reads decision, then reason */
+.gl .line .go { color: var(--ink-3); display: grid; place-items: center; flex: none; }
+.dec summary { list-style: none; display: flex; align-items: center; gap: 16px; cursor: pointer; background: var(--white); border-radius: 20px; padding: 18px 22px; }
+.dec summary::-webkit-details-marker { display: none; }
+.dec summary > span:first-child { flex: 1; min-width: 0; }
+.dec .dt { display: block; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.2px; color: var(--ink); }
+.dec .ds { display: block; font-size: 16px; line-height: 24px; color: var(--ink-2); margin-top: 2px; }
+.dec .dc { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--tint); color: var(--teal-d); display: grid; place-items: center; transition: transform 160ms ease-out; }
+.dec[open] .dc { transform: rotate(180deg); }
+.dec summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+@media (hover: hover) { .dec summary:hover .dc { background: var(--tint-2); } }
+@media (prefers-reduced-motion: reduce) { .dec .dc { transition: none; } }
+.dgroup { margin-top: 36px; }
+.dgroup h3 { font-size: 19px; line-height: 26px; font-weight: 600; color: var(--ink); margin: 0 0 4px; }
+.ditem { padding: 14px 0; border-top: 1px solid rgba(26, 31, 34, 0.09); }
+.dgroup h3 + .ditem { border-top: 0; }
+.ditem p { margin: 0; }
+.ditem .d { color: var(--ink); font-weight: 600; }
+.ditem .r { margin-top: 3px; }
+
+/* ---------- The phone ---------- */
+.phone { position: relative; flex: none; margin-top: 14px; }
+.device {
+  width: 390px; height: min(844px, calc(100dvh - 92px)); min-height: 680px;
+  background: var(--white); border-radius: 46px; overflow: hidden; position: relative;
+  box-shadow: 0 0 0 10px var(--ink), 0 30px 70px rgba(15, 19, 22, 0.28);
+}
+/* The frame's own parts (status bar, island, home bar, side buttons) show only in the frame. */
+.chrome { display: none; }
+@media (min-width: 881px) {
+  /* A phone of today: thin black glass edge, a titanium band, the island, side buttons. */
+  .frame .device {
+    border-radius: 56px;
+    box-shadow:
+      0 0 0 11px #0B0D0E,
+      0 0 0 12.5px #3B4045,
+      0 0 0 14px #9AA0A6,
+      0 0 0 15.5px #4A4F55,
+      0 50px 90px -24px rgba(15, 19, 22, 0.42),
+      0 22px 40px -20px rgba(15, 19, 22, 0.32);
+  }
+  .phone { position: sticky; top: 30px; align-self: flex-start; }
+  .frame .app { padding-top: 50px; }
+  .frame .app .top { padding-top: 10px; }
+  .frame .statusbar { display: flex; position: absolute; inset: 0 0 auto; height: 50px; z-index: 20; pointer-events: none; align-items: center; justify-content: space-between; padding: 4px 30px 0 46px; color: var(--ink); font-weight: 600; font-size: 16px; letter-spacing: -0.2px; font-variant-numeric: tabular-nums; }
+  .frame .statusbar .icons { display: flex; align-items: center; gap: 6px; }
+  .frame .island { display: block; position: absolute; top: 11px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; z-index: 21; pointer-events: none; }
+  .frame .homebar { display: block; position: absolute; bottom: 8px; left: 50%; width: 136px; height: 5px; margin-left: -68px; border-radius: 3px; background: var(--ink); z-index: 20; pointer-events: none; }
+  .frame .side { display: block; position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #6E747A, #3B4045); }
+  .frame .side.r { background: linear-gradient(90deg, #3B4045, #6E747A); }
+  .frame .s-action { left: -19.5px; top: 120px; height: 34px; }
+  .frame .s-up { left: -19.5px; top: 182px; height: 64px; }
+  .frame .s-down { left: -19.5px; top: 260px; height: 64px; }
+  .frame .s-power { right: -19.5px; top: 210px; height: 100px; }
+}
+@media (max-width: 880px) {
+  .page { flex-direction: column; align-items: stretch; gap: 24px; padding-block: 12px 32px; }
+  .phone { order: -1; width: 100%; max-width: 480px; align-self: center; margin-top: 0; }
+  .device { width: 100%; height: calc(100dvh - 24px); min-height: 620px; border-radius: 28px; box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgba(15, 19, 22, 0.12); }
+  .guide { width: auto; min-width: 0; max-width: 560px; align-self: center; padding-top: 8px; }
+}
+
+.app { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.top { display: flex; align-items: center; gap: 10px; padding: 24px 20px 8px; min-height: 40px; }
+.top h1 { font-size: 21px; line-height: 28px; font-weight: 600; margin: 0; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.round { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--tint); color: var(--ink); display: grid; place-items: center; flex: none; }
+.daychip { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; border: 0; background: var(--soft); color: var(--ink); font-weight: 500; font-size: 14px; }
+.daychip.past { background: var(--amber-bg); color: var(--amber); font-weight: 600; }
+.body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 20px 6px; display: flex; flex-direction: column; gap: 18px; }
+.grow { flex: 1; }
+.top .kchip { min-width: 0; max-width: calc(100% - 150px); align-self: center; }
+.kchip .kt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+/* Pay by and paid now, as one quiet line of teal words */
+.qline { display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin-top: -8px; }
+.qline svg { color: var(--teal); width: 18px; height: 18px; flex: none; }
+.qline button { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; padding: 5px 0; font-weight: 600; font-size: 15px; line-height: 20px; color: var(--teal-d); text-align: left; }
+.note .over { color: var(--amber); font-weight: 600; }
+/* Redesign (7 Dec): two grounds. White on top is the line being written;
+   the grey deck at the bottom is the instrument: what was added, the pad, the buttons. */
+.round.plain { background: transparent; color: var(--ink-2); width: 36px; height: 36px; margin-left: -8px; }
+.daychip { background: transparent; color: var(--ink-2); padding: 0 4px 0 8px; }
+.daychip.past { background: var(--amber-bg); color: var(--amber); padding: 0 12px; }
+.top .kchip { min-height: 36px; padding: 0 12px 0 10px; gap: 6px; font-size: 15px; }
+.kchip .kic { display: grid; place-items: center; flex: none; color: inherit; }
+.kchip .kic svg { width: 16px; height: 16px; }
+.kchip > svg { width: 14px; height: 14px; }
+.top .kchip { max-width: calc(100% - 118px); }
+.amount { gap: 4px; align-items: flex-start; }
+.curbtn { font-size: 28px; font-weight: 500; opacity: 0.55; margin-top: 12px; }
+.curbtn svg { width: 12px; height: 12px; }
+.amount .num { font-size: 64px; line-height: 72px; letter-spacing: -2px; }
+.entry { display: flex; align-items: center; gap: 6px; background: var(--soft); border-radius: 18px; padding: 6px; min-height: 52px; box-sizing: border-box; }
+.entry:focus-within { box-shadow: inset 0 0 0 2px var(--tint-2); }
+.tok { flex: none; max-width: 55%; height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 8px 0 4px; border: 0; border-radius: 999px; background: var(--white); color: var(--ink); font-weight: 600; font-size: 15px; box-shadow: 0 1px 2px rgba(15, 19, 22, 0.08); }
+.tok.empty { padding: 0 14px 0 10px; color: var(--ink-2); font-weight: 500; }
+.tok .av { width: 32px; height: 32px; font-size: 13px; }
+.tok .tn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tok .xs { color: var(--ink-3); display: grid; place-items: center; width: 24px; height: 24px; flex: none; }
+.entry .what { height: 40px; border-bottom: 0; padding: 0 8px; }
+.deck { background: var(--deck); display: flex; flex-direction: column; }
+.deck .lslim { margin-top: 0; padding: 14px 20px 6px; border-radius: 0; box-sizing: border-box; }
+.deck .lslim .chev { transform: rotate(180deg); }
+.deck .key:active { background: var(--line); }
+/* "3 added", one slim line resting just above the pad */
+.lslim { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px 0 2px; width: 100%; cursor: pointer; font-size: 14px; line-height: 20px; border-radius: 10px; }
+.lslim .lt2 { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-3); }
+.lslim .n { color: var(--ink); font-weight: 600; }
+.lslim .jl { color: var(--teal-d); font-weight: 600; }
+.lslim .chev { color: var(--ink-3); display: grid; place-items: center; transition: transform 150ms; flex: none; }
+.lslim[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+/* What happened */
+.kchip { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px 8px 16px; box-sizing: border-box; border-radius: 999px; border: 0; background: var(--tint); color: var(--teal-d); font-weight: 600; font-size: 15px; line-height: 20px; text-align: left; }
+.kchip.out { background: var(--soft); color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
+
+/* The amount */
+.amtwrap { display: flex; flex-direction: column; gap: 2px; }
+.amount { display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.curbtn { display: inline-flex; align-items: baseline; gap: 2px; border: 0; background: none; padding: 0; color: inherit; font-size: 38px; font-weight: 600; }
+.curbtn svg { align-self: center; color: var(--ink-3); }
+.amount .num { font-size: 56px; line-height: 62px; font-weight: 600; letter-spacing: -1.5px; border: 0; background: none; padding: 0; color: inherit; font-family: var(--font); }
+.amount.in { color: var(--teal); }
+.amount.empty { color: var(--ink-4); }
+.expr { font-size: 15px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* Keyboard first: a stand-in for the app's Today, so the + tap can open the keyboard */
+.start { justify-content: center; align-items: center; text-align: center; gap: 10px; }
+.start .big { font-size: 22px; line-height: 28px; }
+.start .sub { max-width: 280px; }
+.startbar { display: flex; justify-content: center; padding: 12px 20px 28px; }
+.restart { flex: none; height: 40px; padding: 0 4px; border: 0; background: none; color: var(--teal-d); font-weight: 600; font-size: 15px; }
+.fabplus { width: 64px; height: 64px; border-radius: 50%; border: 0; background: var(--teal); color: var(--white); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0, 94, 119, 0.28); }
+.fabplus svg { width: 28px; height: 28px; }
+
+/* Names the words could be: search results under the field, while typing in it */
+.entrywrap { display: flex; flex-direction: column; }
+.modebtn { flex: none; width: 40px; height: 40px; margin-left: auto; border-radius: 50%; border: 0; background: transparent; color: var(--ink-2); display: grid; place-items: center; }
+.modebtn:active { background: var(--line); }
+@media (hover: hover) { .modebtn:hover { background: var(--line); } }
+.sres { display: none; flex-direction: column; padding-top: 6px; }
+.entrywrap.open .sres { display: flex; }
+.sopt { padding: 8px; min-height: 56px; border-radius: 14px; }
+.sopt .av { width: 36px; height: 36px; font-size: 14px; }
+.sopt .t { font-weight: 500; }
+.sopt .hit { color: var(--teal-d); font-weight: 700; }
+.what { flex: 1; min-width: 0; height: 48px; border: 0; border-bottom: 1.5px solid var(--line); border-radius: 0; font: 400 16px var(--font); color: var(--ink); background: transparent; outline: none; padding: 0 2px; }
+.what:focus { border-bottom-color: var(--teal); }
+.what::placeholder { color: var(--ink-3); }
+
+/* Pay by, early price, paid now: one teal block */
+.terms { background: var(--tint); border-radius: 16px; padding: 2px 4px; display: flex; flex-direction: column; }
+.trow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; background: none; width: 100%; text-align: left; color: var(--teal-d); border-radius: 12px; }
+.trow + .trow { border-top: 1px solid var(--tint-2); border-radius: 0 0 12px 12px; }
+.trow .lt .t { font-weight: 600; font-size: 15px; line-height: 20px; color: var(--teal-d); }
+.trow .lt .s { font-size: 13px; line-height: 18px; color: var(--teal); white-space: normal; }
+.trow svg { flex: none; }
+.note { font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.note b { color: var(--ink); font-weight: 600; }
+.note.guess { color: var(--teal-d); }
+.warn { background: var(--amber-bg); color: var(--amber); border-radius: 14px; padding: 10px 14px; font-size: 14px; line-height: 20px; }
+.warn b { font-weight: 600; }
+
+/* Added lines */
+.line { box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 9px 10px; margin: 0 -10px; border-radius: 14px; border: 0; background: none; width: calc(100% + 20px); text-align: left; color: inherit; cursor: pointer; }
+.line.editing { background: var(--tint); }
+.ic { width: 38px; height: 38px; border-radius: 50%; background: var(--tint); color: var(--teal); display: grid; place-items: center; flex: none; }
+.ic.out { background: var(--soft); color: var(--ink); }
+.lt { flex: 1; min-width: 0; }
+.lt .t, .lt .s { display: block; }
+.lt .t { font-weight: 600; font-size: 15px; line-height: 20px; }
+.lt .s { font-size: 13px; line-height: 18px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.la { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.la.in { color: var(--teal); }
+.la small { display: block; font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.x { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-4); flex: none; }
+
+/* The app's calculator pad */
+/* A light pad: plain numbers on white, no tiles */
+.pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px 8px; padding: 2px 20px 0; }
+.key { height: 52px; border: 0; border-radius: 14px; background: transparent; font-size: 26px; font-weight: 400; color: var(--ink); display: grid; place-items: center; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.key.op { font-size: 28px; }
+.key.op { color: var(--teal); }
+.key.eq { background: var(--tint); color: var(--teal); }
+.key.clr { color: var(--amber); }
+.key:active { background: var(--soft); }
+.pad3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pad3 .key { height: 48px; }
+.actions { display: flex; gap: 10px; padding: 10px 20px 22px; }
+.btn { flex: 1; min-height: 52px; padding: 6px 12px; border-radius: 999px; border: 0; font-weight: 600; font-size: 16px; line-height: 20px; }
+.btn.primary { background: var(--teal); color: var(--white); }
+.btn.soft { background: var(--tint); color: var(--teal-d); }
+.btn.dark { background: var(--ink); color: var(--white); }
+.btn.grey { background: var(--soft); color: var(--ink); }
+.btn.small { min-height: 38px; flex: none; padding: 0 16px; font-size: 14px; }
+.btn:disabled { opacity: 0.38; cursor: default; }
+
+/* Sheets: square top, title and × (the app's one sheet look) */
+.scrim { position: absolute; inset: 0; background: var(--veil); display: flex; align-items: flex-end; z-index: 5; }
+.sheet { background: var(--white); width: 100%; max-height: 88%; display: flex; flex-direction: column; padding-bottom: 18px; }
+.sheet header { display: flex; align-items: center; gap: 12px; padding: 20px 20px 6px; }
+.sheet h2 { font-size: 20px; line-height: 26px; font-weight: 600; margin: 0; flex: 1; }
+.sheet .list { overflow-y: auto; padding: 0 20px; display: flex; flex-direction: column; }
+.sheet .form { overflow-y: auto; padding: 4px 20px 0; display: flex; flex-direction: column; gap: 14px; }
+.grp { font-size: 13px; color: var(--ink-3); font-weight: 500; padding: 14px 0 2px; }
+.opt { display: flex; align-items: center; gap: 12px; padding: 9px 0; width: 100%; border: 0; background: none; text-align: left; color: inherit; }
+.opt .t { font-weight: 600; font-size: 15px; line-height: 20px; display: block; }
+.opt .s { font-size: 13px; line-height: 18px; color: var(--ink-3); display: block; }
+.opt .tick { margin-left: auto; color: var(--teal); flex: none; }
+.av { width: 38px; height: 38px; border-radius: 50%; background: var(--teal); color: var(--white); display: grid; place-items: center; font-weight: 600; font-size: 15px; flex: none; }
+.av.add { background: var(--tint); color: var(--teal); }
+.av.none { background: var(--soft); color: var(--ink-2); }
+.search { display: flex; align-items: center; gap: 8px; margin: 6px 20px 4px; height: 46px; padding: 0 14px; border-radius: 999px; background: var(--soft); color: var(--ink-3); }
+.search input { flex: 1; min-width: 0; border: 0; background: transparent; font: 400 16px var(--font); color: var(--ink); outline: none; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 13px; color: var(--ink-3); font-weight: 500; }
+.field input { height: 48px; border: 0; border-radius: 14px; background: var(--soft); padding: 0 14px; font: 400 16px var(--font); color: var(--ink); outline: none; }
+.big { font-size: 30px; line-height: 36px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+.sub { font-size: 14px; line-height: 20px; color: var(--ink-2); margin-top: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { height: 38px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--soft); color: var(--ink); font-weight: 500; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.chip.on { background: var(--teal); color: var(--white); font-weight: 600; }
+.lab { font-size: 13px; color: var(--ink-3); font-weight: 500; margin-bottom: -6px; }
+.prow { display: flex; align-items: center; gap: 12px; padding: 10px 0; border: 0; background: none; width: 100%; text-align: left; color: inherit; }
+.prow .ic { width: 40px; height: 40px; }
+.prow .lt .s { white-space: normal; }
+
+/* A month to pick a day from */
+.cal { display: flex; flex-direction: column; gap: 6px; }
+.calhead { display: flex; align-items: center; justify-content: space-between; }
+.calhead b { font-weight: 600; font-size: 16px; }
+.calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.calgrid .wd { font-size: 12px; color: var(--ink-3); font-weight: 500; padding: 4px 0; }
+.calgrid button { height: 40px; border: 0; border-radius: 50%; background: none; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.calgrid button.today { box-shadow: inset 0 0 0 1.5px var(--tint-2); }
+.calgrid button.on { background: var(--teal); color: var(--white); font-weight: 600; }
+.calgrid button:disabled { color: var(--ink-4); cursor: default; }
+
+/* Review */
+.gh { display: flex; align-items: center; gap: 12px; padding: 10px 0; width: 100%; border: 0; background: none; text-align: left; color: inherit; }
+.gh .t { font-weight: 600; font-size: 16px; }
+.gh .n { color: var(--ink-3); font-size: 14px; }
+.gh .v { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gh .chev { color: var(--ink-3); display: grid; place-items: center; transition: transform 150ms; }
+.gh[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.gl { padding-left: 14px; display: flex; flex-direction: column; }
+.secth { font-size: 17px; font-weight: 600; margin: 8px 0 -4px; }
+.acct { border: 1px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.acct .head { display: flex; gap: 12px; align-items: flex-start; }
+.acct .av { width: 44px; height: 44px; }
+.acct .who2 { font-weight: 600; }
+.acct .will { font-size: 13px; color: var(--teal-d); font-weight: 500; margin-top: 2px; }
+.acct .willv { font-size: 24px; line-height: 30px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sumrow { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
+.sumrow b { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Card amounts end in the same column as Review's list amounts: that column sits
+   28px in from the edge (16 chevron + 12 gap); the card's own edge is 17px (16 + border). */
+.acct .sumrow { padding-right: 11px; }
+.rule { height: 1px; background: var(--line); }
+
+/* The Today card that asks on the day a line repeats */
+.tcard { border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.tdue { font-size: 13px; color: var(--teal-d); font-weight: 600; }
+.thead { display: flex; align-items: center; gap: 12px; }
+.thead .lt .s { white-space: normal; }
+.tbtns { display: flex; gap: 8px; }
+.tbtns .btn.small { flex: 1; }
+.repgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.repgrid button { height: 38px; border: 0; border-radius: 50%; background: none; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.repgrid button.on { background: var(--teal); color: var(--white); font-weight: 600; }
+
+/* Saved and the slip */
+.done { display: flex; flex-direction: column; gap: 10px; padding: 12px 0 6px; }
+.done .ok { width: 60px; height: 60px; border-radius: 50%; background: var(--tint); color: var(--teal); display: grid; place-items: center; }
+.done h2 { font-size: 28px; line-height: 34px; font-weight: 600; margin: 0; }
+.done p { margin: 0; color: var(--ink-2); line-height: 22px; }
+.srow { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.sent { font-size: 13px; color: var(--teal-d); font-weight: 600; }
+.slip { border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.slip .biz { font-weight: 600; font-size: 17px; }
+.slip .meta { font-size: 13px; color: var(--ink-3); margin-top: -6px; }
+.slip .tot { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.slip .early { background: var(--tint); color: var(--teal-d); border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 20px; }
+/* Polish (7 Dec): readable greys, room for a thumb, states, the browser's own parts */
+::selection { background: var(--tint-2); color: var(--ink); }
+input { caret-color: var(--teal); }
+button, [role="button"] { -webkit-tap-highlight-color: transparent; }
+.app * { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.app ::-webkit-scrollbar { width: 6px; height: 6px; }
+.app ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+/* Words that carry meaning stay at 4.5:1 or more: the reading grey is ink-2. */
+.lt .s, .opt .s, .lslim .lt2, .expr, .grp, .lab, .calgrid .wd, .gh .n, .what::placeholder, .search input::placeholder { color: var(--ink-2); }
+.amount.empty { color: var(--ink-3); }
+.curbtn { opacity: 1; color: var(--ink-3); min-height: 44px; padding: 8px 4px 8px 0; margin-top: 4px; }
+.curbtn svg { margin-left: 2px; }
+.x { width: 40px; height: 40px; color: var(--ink-3); margin-right: -8px; }
+.tok .xs { width: 32px; height: 32px; margin-right: -4px; }
+.round.plain { width: 44px; height: 44px; margin-left: -12px; }
+.daychip { height: 40px; }
+.qline { margin-top: -12px; }
+.qline button { padding: 8px 0; min-height: 36px; }
+.entry:focus-within, .search:focus-within { box-shadow: inset 0 0 0 1.5px var(--teal); }
+.entry .what:focus-visible, .search input:focus-visible { outline: none; }
+.amount { min-width: 0; }
+.amount .num { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+.amount .num.m { font-size: 50px; line-height: 58px; letter-spacing: -1.5px; }
+.amount .num.s { font-size: 40px; line-height: 48px; letter-spacing: -1px; }
+.amount .num.xs { font-size: 32px; line-height: 40px; letter-spacing: -0.5px; }
+.expr { overflow-wrap: anywhere; }
+.kdot { display: inline-block; transform: translateY(-0.22em); }
+.body.first { padding-top: 40px; }
+/* A press answers the finger; a pointer gets a quiet hover. */
+.btn, .key, .chip, .kchip, .tok, .daychip, .sopt, .round, .fabplus { transition: background-color 120ms ease-out, transform 120ms ease-out; }
+.fabplus:active { transform: scale(0.96); }
+.btn:active:not(:disabled), .kchip:active, .chip:active, .sopt:active, .tok:active { transform: scale(0.98); }
+@media (hover: hover) {
+  .key:hover { background: var(--soft); }
+  .deck .key:hover { background: rgba(26, 31, 34, 0.05); }
+  .btn.primary:hover:not(:disabled) { background: var(--teal-d); }
+  .btn.soft:hover:not(:disabled) { background: var(--tint-2); }
+  .btn.grey:hover:not(:disabled) { background: var(--line); }
+  .chip:hover:not(.on):not(:disabled) { background: var(--line); }
+  .round:hover { background: var(--tint-2); }
+  .round.plain:hover, .daychip:hover:not(.past) { background: var(--soft); }
+  .kchip:hover { background: var(--tint-2); }
+  .kchip.out:hover { background: var(--line); }
+  .sopt:hover { background: var(--soft); }
+  .qline button:hover span { text-decoration: underline; text-underline-offset: 3px; }
+}
+/* What changed by itself shows as a short tint that settles, not a glowing ring. */
+/* Movement to try (8 Dec 2026): the chip's words change in place; numbers travel. */
+.top .kchip { position: relative; overflow: hidden; }
+.kt-old { position: absolute; white-space: nowrap; pointer-events: none; }
+.ghost { position: absolute; z-index: 40; pointer-events: none; white-space: nowrap; display: flex; align-items: center; transform-origin: left center; font-family: var(--font); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ghost-num { color: var(--teal); }
+.ghost-drop.in { color: var(--teal); }
+.flash { animation: settle 900ms cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes settle { from { background-color: var(--tint-2); } }
+@media (prefers-reduced-motion: reduce) {
+  .flash { animation: none; }
+  .btn, .key, .chip, .kchip, .tok, .daychip, .sopt, .round { transition: none; }
+}
+/* ---------- Pages Bizzy read (8 Dec 2026) ---------- */
+.pg { padding: 4px 20px 0; transition: height 220ms ease-out; height: 236px; overflow: hidden; flex: none; }
+.pg.small { height: 92px; }
+.pgbtn { display: block; width: 100%; height: 100%; border: 0; padding: 0; background: var(--deck); border-radius: 18px; overflow: hidden; cursor: zoom-in; }
+.pgsvg { display: block; width: 74%; margin: 10px auto 0; height: auto; box-shadow: 0 6px 18px rgba(15, 19, 22, 0.14); transform: rotate(-1.2deg); border-radius: 4px; transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1), width 220ms ease-out, margin 220ms ease-out; }
+.pg.small .pgsvg { width: 58%; margin-top: -6px; }
+.pgbig { position: absolute; inset: 0; z-index: 30; background: rgba(15, 19, 22, 0.82); display: grid; place-items: center; padding: 60px 16px 24px; }
+.pgbigin { width: 100%; max-height: 100%; overflow: auto; }
+.pgbigin .pgsvg { width: 100%; transform: none; margin: 0; }
+.pgclose { position: absolute; top: 58px; right: 16px; background: var(--white); }
+.pghl { animation: hlin 420ms ease-out; }
+@keyframes hlin { from { opacity: 0; } }
+.rv { padding-top: 14px; gap: 14px; }
+.secth { display: flex; align-items: center; gap: 8px; }
+.secth .cnt { color: var(--ink-3); font-weight: 500; font-size: 15px; }
+.notice { background: var(--amber-bg); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; color: var(--amber); font-size: 14px; line-height: 20px; }
+.notice b { font-weight: 600; }
+.nbtns { display: flex; gap: 8px; }
+.chk { display: flex; flex-direction: column; gap: 8px; padding: 2px 0 6px; }
+.chkhead { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; padding: 4px 0; text-align: left; color: inherit; }
+.chkhead .t { font-weight: 600; font-size: 16px; }
+.chkhead .s { white-space: normal; color: var(--amber); }
+.gchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.gchips .chip { gap: 6px; }
+.gchips .chip .kic { display: grid; place-items: center; color: var(--teal); }
+.gchips .chip.more { background: transparent; color: var(--teal-d); font-weight: 600; }
+.grp2 { display: flex; flex-direction: column; }
+.gh2 { display: flex; align-items: center; gap: 12px; padding: 6px 0 4px; }
+.gh2 .t { font-weight: 600; font-size: 16px; }
+.gh2 .n { color: var(--ink-3); font-size: 14px; }
+.gh2 .v { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gh2 .v.in { color: var(--teal); }
+.rl { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; padding: 9px 4px 9px 50px; text-align: left; color: inherit; border-radius: 12px; box-sizing: border-box; }
+.rl .t { font-weight: 500; font-size: 15px; }
+.rl .la { font-weight: 600; font-variant-numeric: tabular-nums; }
+.rl .la.in { color: var(--teal); }
+.rl .go { color: var(--ink-3); display: grid; place-items: center; }
+.rl.on { background: rgba(255, 214, 10, 0.18); }
+.rl.out { padding-left: 4px; }
+.rl.out .t { color: var(--ink-2); text-decoration: line-through; }
+.tcheck { display: flex; align-items: center; gap: 8px; margin: 4px 0 0 50px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.tcheck svg { flex: none; }
+.tcheck.ok svg { color: var(--teal); }
+.tcheck.off { color: var(--amber); font-weight: 600; }
+.noted { display: flex; align-items: center; gap: 10px; }
+.noted .t { font-size: 15px; }
+.hcard { background: var(--tint); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.hrow { display: flex; align-items: center; gap: 12px; }
+.hrow .t { font-weight: 600; font-size: 16px; }
+.hpage { height: 150px; overflow: hidden; border-radius: 14px; background: var(--white); }
+.hpage .pgsvg { width: 62%; margin-top: 12px; }
+.deckNote { text-align: center; font-size: 13px; color: var(--ink-2); padding: 0 20px 14px; margin-top: -12px; }
+.erow { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; padding: 8px 0; text-align: left; color: inherit; }
+.erow .t { font-weight: 600; font-size: 15px; }
+.ebtns { display: flex; gap: 10px; }
+.av.solid { background: var(--teal); color: var(--white); }
+.ghostline { position: absolute; z-index: 40; pointer-events: none; display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 50px; background: var(--white); border-radius: 12px; box-shadow: 0 8px 22px rgba(15, 19, 22, 0.16); box-sizing: border-box; }
+.ghostline .lt { flex: 1; } .ghostline .t { font-weight: 600; font-size: 15px; }
+.ghostline .la { font-weight: 600; font-variant-numeric: tabular-nums; } .ghostline .la.in { color: var(--teal); }
+@media (prefers-reduced-motion: reduce) { .pg, .pgsvg { transition: none; } .pghl { animation: none; } }
+
+/* ---------- Phone build: the app fills the screen, the guide steps aside ---------- */
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--white); overscroll-behavior: none; }
+.page { position: fixed; inset: 0; display: block; padding: 0; min-height: 0; }
+.guide { display: none; }
+.device { width: 100%; max-width: none; height: 100%; min-height: 0; margin: 0; border-radius: 0; box-shadow: none; }
+.top { padding-top: max(24px, calc(env(safe-area-inset-top, 0px) + 10px)); }
+.top, .body { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.actions { padding-bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 8px)); }
+.sheet { padding-bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px)); }
+button, [role="button"], input { touch-action: manipulation; }
+.phone { position: relative; top: auto; height: 100%; margin: 0; }
+/* Opened on a computer: phone width, centred, so it still reads as a phone. */
+@media (min-width: 600px) {
+  html, body { background: var(--ground); }
+  .page { display: flex; align-items: center; justify-content: center; }
+  .phone { width: 390px; max-width: none; height: min(844px, calc(100% - 40px)); align-self: center; }
+  .device { height: 100%; border-radius: 32px; box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgba(15, 19, 22, 0.18); }
+}
+</style>
+
+<div class="page">
+  <aside class="guide" aria-label="About this preview">
+    <h1>Pages Bizzy read, reworked</h1>
+    <p class="lede">A working sketch of the review after Bizzy reads a page from your notebook (or a voice note, or a file). The page stays on screen, every line Bizzy read is shown, and only what it could not tell is asked. Nothing you do is saved, and the page and people are made up.</p>
+
+    <section class="gsec">
+      <h2>Try this</h2>
+      <ul class="alsolist">
+        <li>On Home, tap <b>Check</b> on “1 page to check”.</li>
+        <li>Answer the two lines at the top with one tap each. Watch each one fly into its group.</li>
+        <li>Say <b>Sale</b> for Bags and the total line turns amber: the sales no longer match the page. Change it to <b>Expense</b> (tap the line) and it matches again.</li>
+        <li>Tap any line: the page marks where it was written. Change its kind, amount or person, or leave it out.</li>
+        <li>Scroll: the page folds small and stays at the top. Tap it to see it big.</li>
+        <li>Save: the receipt says what was saved and for which day.</li>
+      </ul>
+    </section>
+
+    <section class="gsec">
+      <div class="tryhead"><h2>While you try it</h2><button class="again" id="again">Start again</button></div>
+    </section>
+
+    <section class="gsec">
+      <details class="dec">
+      <summary><span><span class="dt">Decisions so far, and why</span><span class="ds">8 decisions, each with its reason</span></span><span class="dc"><svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg></span></summary>
+      <div class="dgroup">
+        <h3>What you see</h3>
+        <div class="ditem"><p class="d">The page stays on screen.</p><p class="r">You check a line against what was written. Today the page is a small tilted picture one tap away, and lines are judged without it.</p></div>
+        <div class="ditem"><p class="d">Every line Bizzy read is shown, in open groups.</p><p class="r">Today the lines Bizzy was sure of sit in folded groups and are saved unseen; people “can’t tell what got saved, so they send the same photo again”, and some sales were saved as expenses.</p></div>
+        <div class="ditem"><p class="d">Tapping a line marks it on the page.</p><p class="r">Where it was written is the quickest check. Needs Bizzy to say where on the page each line is — it does not today.</p></div>
+      </div>
+      <div class="dgroup">
+        <h3>What is asked</h3>
+        <div class="ditem"><p class="d">Only what Bizzy could not tell is asked, first, with its guesses as one-tap chips.</p><p class="r">One tap answers it and the line flies into its group. “More” opens every kind (I owe them, paid back, loans) — today they hide behind “Change details”.</p></div>
+        <div class="ditem"><p class="d">The page’s total is checked per kind, live.</p><p class="r">Today it adds sales and expenses together. Checked as you answer, it points at the wrong answer (“Sales add up to ฿520; the page says ฿490”).</p></div>
+        <div class="ditem"><p class="d">A line already saved is left out, not deleted.</p><p class="r">“Leave it out” moves it to a folded group, and “Put back” brings it back — a repeat Bizzy guessed wrong is never lost.</p></div>
+      </div>
+      <div class="dgroup">
+        <h3>After</h3>
+        <div class="ditem"><p class="d">Credit lines get the typed entry’s person cards.</p><p class="r">What they owe now, what is new, what they will owe, and the pay-by day — today a credit line read from a page gets none of it.</p></div>
+        <div class="ditem"><p class="d">Saving ends on a receipt: what was saved, for which day.</p><p class="r">People asked “Where do I see the list I just entered?”. Today the receipt never shows from Home.</p></div>
+      </div>
+      </details>
+    </section>
+  </aside>
+
+  <div class="phone">
+    <span class="chrome side s-action"></span><span class="chrome side s-up"></span><span class="chrome side s-down"></span><span class="chrome side r s-power"></span>
+    <div class="device">
+      <div class="chrome statusbar" aria-hidden="true"><span>9:41</span><span class="icons"><svg width="17" height="17" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,40V200a16,16,0,0,1-16,16H32A16,16,0,0,1,20.7,188.68l160-160A16,16,0,0,1,208,40Z"/></svg><svg width="17" height="17" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M244.35,92.8l-104,125.43A15.93,15.93,0,0,1,128,224h0a15.93,15.93,0,0,1-12.31-5.77L11.65,92.8A15.65,15.65,0,0,1,8.11,80.91,15.93,15.93,0,0,1,14.28,70.1,186.67,186.67,0,0,1,128,32,186.67,186.67,0,0,1,241.72,70.1a15.93,15.93,0,0,1,6.17,10.81A15.65,15.65,0,0,1,244.35,92.8Z"/></svg><svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,56H32A24,24,0,0,0,8,80v96a24,24,0,0,0,24,24H200a24,24,0,0,0,24-24V80A24,24,0,0,0,200,56Zm8,120a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H200a8,8,0,0,1,8,8ZM192,96v64a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8H184A8,8,0,0,1,192,96Zm64,0v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0Z"/></svg></span></div>
+      <span class="chrome island" aria-hidden="true"></span>
+      <div class="app" id="app"></div>
+      <span class="chrome homebar" aria-hidden="true"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- days ----------
+  var TODAY = (function () { var d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
+  function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+  function sameDay(a, b) { return !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  function dayText(d) {
+    if (sameDay(d, TODAY)) return 'Today';
+    if (sameDay(d, addDays(TODAY, -1))) return 'Yesterday';
+    return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+  function longDay(d) { return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }
+
+  // ---------- words ----------
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function r2(n) { return Math.round(n * 100) / 100; }
+  function money(n) { return '฿' + Number(r2(n)).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function initials(name) { return name.trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase(); }
+
+  var K = {
+    sale:     { dir: 'in',  person: false, eff: 0,  chip: 'Sale',              sub: 'Sold, paid now',                group: 'Sales',    name: function () { return 'Sale'; } },
+    expense:  { dir: 'out', person: false, eff: 0,  chip: 'Expense',           sub: 'Spent money',                   group: 'Expenses', name: function () { return 'Expense'; } },
+    owesMe:   { dir: 'in',  person: true,  eff: 1,  chip: 'They owe me',       sub: 'Sold on credit',                name: function (p) { return p ? p + ' owes me' : 'Someone owes me'; } },
+    paidMe:   { dir: 'in',  person: true,  eff: -1, chip: 'They paid me back', sub: 'Money back for what they owed', name: function (p) { return p ? p + ' paid me back' : 'Someone paid me back'; } },
+    iOwe:     { dir: 'out', person: true,  eff: -1, chip: 'I owe them',        sub: 'Bought on credit',              name: function (p) { return p ? 'I owe ' + p : 'I owe someone'; } },
+    iPaid:    { dir: 'out', person: true,  eff: 1,  chip: 'I paid them back',  sub: 'Money back for what I owed',    name: function (p) { return p ? 'I paid ' + p + ' back' : 'I paid someone back'; } },
+    lent:     { dir: 'out', person: true,  eff: 1,  chip: 'I lent them',       sub: 'Cash out, they pay it back',    name: function (p) { return p ? 'I lent ' + p + ' money' : 'I lent someone money'; } },
+    borrowed: { dir: 'in',  person: true,  eff: -1, chip: 'They lent me',      sub: 'Cash in, I pay it back',        name: function (p) { return p ? p + ' lent me money' : 'Someone lent me money'; } }
+  };
+  var ORDER = ['sale', 'expense', 'owesMe', 'paidMe', 'iOwe', 'iPaid', 'lent', 'borrowed'];
+
+  var ICON = {
+    pages: '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M184,112a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h64A8,8,0,0,1,184,112Zm-8,24H112a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm48-88V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM48,208H72V48H48Zm160,0V48H88V208H208Z"/></svg>',
+    warn: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm-8-80V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,172Z"/></svg>',
+    // Each kind's mark, as the app draws each flow (FLOW_CONFIG, the Records screen).
+    k_sale: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M240,56v64a8,8,0,0,1-16,0V75.31l-82.34,82.35a8,8,0,0,1-11.32,0L96,123.31,29.66,189.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0L136,140.69,212.69,64H168a8,8,0,0,1,0-16h64A8,8,0,0,1,240,56Z"/></svg>',
+    k_expense: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M240,128v64a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h44.69L136,107.31l-34.34,34.35a8,8,0,0,1-11.32,0l-72-72A8,8,0,0,1,29.66,58.34L96,124.69l34.34-34.35a8,8,0,0,1,11.32,0L224,172.69V128a8,8,0,0,1,16,0Z"/></svg>',
+    k_owesMe: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,16V88H32V64Zm0,128H32V104H224v88Zm-16-24a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h32A8,8,0,0,1,208,168Zm-64,0a8,8,0,0,1-8,8H120a8,8,0,0,1,0-16h16A8,8,0,0,1,144,168Z"/></svg>',
+    k_iOwe: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,16V88H32V64Zm0,128H32V104H224v88Zm-16-24a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h32A8,8,0,0,1,208,168Zm-64,0a8,8,0,0,1-8,8H120a8,8,0,0,1,0-16h16A8,8,0,0,1,144,168Z"/></svg>',
+    k_paidMe: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></svg>',
+    k_iPaid: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></svg>',
+    k_lent: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.33,141.06a24.43,24.43,0,0,0-21.24-4.23l-41.84,9.62A28,28,0,0,0,140,112H89.94a31.82,31.82,0,0,0-22.63,9.37L44.69,144H16A16,16,0,0,0,0,160v40a16,16,0,0,0,16,16H120a7.93,7.93,0,0,0,1.94-.24l64-16a6.94,6.94,0,0,0,1.19-.4L226,182.82l.44-.2a24.6,24.6,0,0,0,3.93-41.56ZM16,160H40v40H16Zm203.43,8.21-38,16.18L119,200H56V155.31l22.63-22.62A15.86,15.86,0,0,1,89.94,128H140a12,12,0,0,1,0,24H112a8,8,0,0,0,0,16h32a8.32,8.32,0,0,0,1.79-.2l67-15.41.31-.08a8.6,8.6,0,0,1,6.3,15.9ZM164,96a36,36,0,0,0,5.9-.48,36,36,0,1,0,28.22-47A36,36,0,1,0,164,96Zm60-12a20,20,0,1,1-20-20A20,20,0,0,1,224,84ZM164,40a20,20,0,0,1,19.25,14.61,36,36,0,0,0-15,24.93A20.42,20.42,0,0,1,164,80a20,20,0,0,1,0-40Z"/></svg>',
+    k_borrowed: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.33,141.06a24.43,24.43,0,0,0-21.24-4.23l-41.84,9.62A28,28,0,0,0,140,112H89.94a31.82,31.82,0,0,0-22.63,9.37L44.69,144H16A16,16,0,0,0,0,160v40a16,16,0,0,0,16,16H120a7.93,7.93,0,0,0,1.94-.24l64-16a6.94,6.94,0,0,0,1.19-.4L226,182.82l.44-.2a24.6,24.6,0,0,0,3.93-41.56ZM16,160H40v40H16Zm203.43,8.21-38,16.18L119,200H56V155.31l22.63-22.62A15.86,15.86,0,0,1,89.94,128H140a12,12,0,0,1,0,24H112a8,8,0,0,0,0,16h32a8.32,8.32,0,0,0,1.79-.2l67-15.41.31-.08a8.6,8.6,0,0,1,6.3,15.9ZM164,96a36,36,0,0,0,5.9-.48,36,36,0,1,0,28.22-47A36,36,0,1,0,164,96Zm60-12a20,20,0,1,1-20-20A20,20,0,0,1,224,84ZM164,40a20,20,0,0,1,19.25,14.61,36,36,0,0,0-15,24.93A20.42,20.42,0,0,1,164,80a20,20,0,0,1,0-40Z"/></svg>',
+    keyboard: '<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,144H32V64H224V192Zm-16-64a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,128Zm0-32a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,96ZM72,160a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16h8A8,8,0,0,1,72,160Zm96,0a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,160Zm40,0a8,8,0,0,1-8,8h-8a8,8,0,0,1,0-16h8A8,8,0,0,1,208,160Z"/></svg>',
+    calc: '<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M80,120h96a8,8,0,0,0,8-8V64a8,8,0,0,0-8-8H80a8,8,0,0,0-8,8v48A8,8,0,0,0,80,120Zm8-48h80v32H88ZM200,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24Zm0,192H56V40H200ZM100,148a12,12,0,1,1-12-12A12,12,0,0,1,100,148Zm40,0a12,12,0,1,1-12-12A12,12,0,0,1,140,148Zm40,0a12,12,0,1,1-12-12A12,12,0,0,1,180,148Zm-80,40a12,12,0,1,1-12-12A12,12,0,0,1,100,188Zm40,0a12,12,0,1,1-12-12A12,12,0,0,1,140,188Zm40,0a12,12,0,1,1-12-12A12,12,0,0,1,180,188Z"/></svg>',
+    chev: '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg>',
+    right: '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/></svg>',
+    left: '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/></svg>',
+    x: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>',
+    back: '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z"/></svg>',
+    in: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M197.66,69.66,83.31,184H168a8,8,0,0,1,0,16H64a8,8,0,0,1-8-8V88a8,8,0,0,1,16,0v84.69L186.34,58.34a8,8,0,0,1,11.32,11.32Z"/></svg>',
+    out: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg>',
+    user: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg>',
+    check: '<svg width="28" height="28" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>',
+    tick: '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>',
+    del: '<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H68.53a16.08,16.08,0,0,0-13.72,7.77L9.14,123.88a8,8,0,0,0,0,8.24l45.67,76.11A16.08,16.08,0,0,0,68.53,216H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM61.67,204.12,68.53,200h0ZM216,200H68.53l-43.2-72,43.2-72H216ZM106.34,146.34,124.69,128l-18.35-18.34a8,8,0,0,1,11.32-11.32L136,116.69l18.34-18.35a8,8,0,0,1,11.32,11.32L147.31,128l18.35,18.34a8,8,0,0,1-11.32,11.32L136,139.31l-18.34,18.35a8,8,0,0,1-11.32-11.32Z"/></svg>',
+    search: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>',
+    plus: '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></svg>',
+    clock: '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></svg>',
+    coins: '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.33,141.06a24.43,24.43,0,0,0-21.24-4.23l-41.84,9.62A28,28,0,0,0,140,112H89.94a31.82,31.82,0,0,0-22.63,9.37L44.69,144H16A16,16,0,0,0,0,160v40a16,16,0,0,0,16,16H120a7.93,7.93,0,0,0,1.94-.24l64-16a6.94,6.94,0,0,0,1.19-.4L226,182.82l.44-.2a24.6,24.6,0,0,0,3.93-41.56ZM16,160H40v40H16Zm203.43,8.21-38,16.18L119,200H56V155.31l22.63-22.62A15.86,15.86,0,0,1,89.94,128H140a12,12,0,0,1,0,24H112a8,8,0,0,0,0,16h32a8.32,8.32,0,0,0,1.79-.2l67-15.41.31-.08a8.6,8.6,0,0,1,6.3,15.9ZM164,96a36,36,0,0,0,5.9-.48,36,36,0,1,0,28.22-47A36,36,0,1,0,164,96Zm60-12a20,20,0,1,1-20-20A20,20,0,0,1,224,84ZM164,40a20,20,0,0,1,19.25,14.61,36,36,0,0,0-15,24.93A20.42,20.42,0,0,1,164,80a20,20,0,0,1,0-40Z"/></svg>',
+    pct: '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,61.64l-144,144a8,8,0,0,1-11.32-11.32l144-144a8,8,0,0,1,11.32,11.31ZM50.54,101.44a36,36,0,0,1,50.92-50.91h0a36,36,0,0,1-50.92,50.91ZM56,76A20,20,0,1,0,90.14,61.84h0A20,20,0,0,0,56,76ZM216,180a36,36,0,1,1-10.54-25.46h0A35.76,35.76,0,0,1,216,180Zm-16,0a20,20,0,1,0-5.86,14.14A19.87,19.87,0,0,0,200,180Z"/></svg>',
+    cal: '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></svg>',
+    repeat: '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M24,128A72.08,72.08,0,0,1,96,56H204.69L194.34,45.66a8,8,0,0,1,11.32-11.32l24,24a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L204.69,72H96a56.06,56.06,0,0,0-56,56,8,8,0,0,1-16,0Zm200-8a8,8,0,0,0-8,8,56.06,56.06,0,0,1-56,56H51.31l10.35-10.34a8,8,0,0,0-11.32-11.32l-24,24a8,8,0,0,0,0,11.32l24,24a8,8,0,0,0,11.32-11.32L51.31,200H160a72.08,72.08,0,0,0,72-72A8,8,0,0,0,224,120Z"/></svg>'
+  };
+
+  // ---------- the made-up page ----------
+  // The page Bizzy read: yesterday's, written in a notebook. `row` is where each
+  // line sits on the page (Bizzy would have to say this; today it does not).
+  var PAGE_DAY = addDays(TODAY, -1);
+  var PAGE_TOTAL = { label: 'Total sales', amount: 490, kind: 'sale' };
+  function startPeople() {
+    return [
+      { id: 'daeng', name: 'Daeng', bal: 1200, payIn: 7 },
+      { id: 'kmin', name: 'Ko Min', bal: 430, payIn: 7 },
+      { id: 'ploy', name: 'Ploy', bal: 1250, payIn: 14 },
+      { id: 'nok', name: 'Nok', bal: 0, payIn: 7 }
+    ];
+  }
+  function startLines() {
+    return [
+      { id: 'l1', words: 'Rice 5kg', amount: 200, kind: 'sale', row: 2 },
+      { id: 'l2', words: 'Eggs', amount: 120, kind: 'sale', row: 3, dup: 'Eggs ฿120 was saved today at 9:15' },
+      { id: 'l3', words: 'Soap', amount: 35, kind: 'sale', row: 4 },
+      { id: 'l4', words: 'Noodles', amount: 60, kind: 'sale', row: 5 },
+      { id: 'l5', words: 'Oil 1L', amount: 75, kind: 'sale', row: 6 },
+      { id: 'l7', words: 'Transport', amount: 40, kind: 'expense', row: 8 },
+      { id: 'l8', words: 'Ice', amount: 25, kind: 'expense', row: 9 },
+      { id: 'l9', words: 'Daeng (credit)', amount: 300, kind: 'owesMe', person: 'daeng', row: 10 },
+      { id: 'l10', words: 'Ko Min', amount: 150, kind: null, person: 'kmin', row: 11, guesses: ['paidMe', 'owesMe'], q: 'Did Ko Min pay you, or take it on credit?' },
+      { id: 'l6', words: 'Bags', amount: 30, kind: null, row: 13, guesses: ['expense', 'sale'], q: 'Bought or sold? It stands under no heading.' }
+    ];
+  }
+  var PAGE_ROWS = [
+    { t: '7/12', y: 0, size: 26 },
+    { t: 'SALES', y: 1, size: 22, ul: true },
+    { t: 'Rice 5kg', a: '200', y: 2 }, { t: 'Eggs', a: '120', y: 3 }, { t: 'Soap', a: '35', y: 4 },
+    { t: 'Noodles', a: '60', y: 5 }, { t: 'Oil 1L', a: '75', y: 6 },
+    { t: 'EXP', y: 7, size: 22, ul: true },
+    { t: 'Transport', a: '40', y: 8 }, { t: 'Ice', a: '25', y: 9 },
+    { t: 'Daeng (credit)', a: '300', y: 10 }, { t: 'Ko Min', a: '150', y: 11 },
+    { t: 'Total sales', a: '490', y: 12, ul: true },
+    { t: 'Bags', a: '30', y: 13 },
+    { t: '* rice price up next week', y: 14, size: 18, note: true }
+  ];
+  function pageSvg(focusRow) {
+    var top = 34, gap = 30, w = 300;
+    var h = top + gap * 15 + 10;
+    var s = '<svg class="pgsvg" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="The page Bizzy read">';
+    s += '<rect x="0" y="0" width="' + w + '" height="' + h + '" rx="6" fill="#FBFAF6"/>';
+    for (var i = 0; i < 16; i++) s += '<line x1="0" x2="' + w + '" y1="' + (top + gap * i + 8) + '" y2="' + (top + gap * i + 8) + '" stroke="#C9DCEA" stroke-width="1"/>';
+    s += '<line x1="34" x2="34" y1="0" y2="' + h + '" stroke="#E7B8B8" stroke-width="1"/>';
+    if (focusRow != null) s += '<rect class="pghl" x="38" y="' + (top + gap * focusRow - 20) + '" width="' + (w - 46) + '" height="26" rx="4" fill="rgba(255, 214, 10, 0.42)"/>';
+    PAGE_ROWS.forEach(function (r) {
+      var y = top + gap * r.y;
+      var fs = r.size || 21;
+      s += '<text x="44" y="' + y + '" font-family="Caveat, cursive" font-size="' + fs + '" fill="' + (r.note ? '#5B6B8C' : '#1F2B4A') + '"' + (r.ul ? ' text-decoration="underline"' : '') + '>' + esc(r.t) + '</text>';
+      if (r.a) s += '<text x="' + (w - 18) + '" y="' + y + '" text-anchor="end" font-family="Caveat, cursive" font-size="21" fill="#1F2B4A">' + esc(r.a) + '</text>';
+    });
+    return s + '</svg>';
+  }
+
+  // ---------- state ----------
+  var S;
+  function fresh() {
+    S = {
+      screen: 'home',
+      people: startPeople(),
+      lines: startLines(),
+      notes: [{ id: 'n1', text: 'Rice price goes up next week' }],
+      day: PAGE_DAY,
+      dupsDone: false,
+      focus: null,
+      sheet: null,
+      saved: null,
+      fly: null
+    };
+  }
+  function P(id) { for (var i = 0; i < S.people.length; i++) if (S.people[i].id === id) return S.people[i]; return null; }
+  function pname(id) { var p = P(id); return p ? p.name : ''; }
+  function L(id) { for (var i = 0; i < S.lines.length; i++) if (S.lines[i].id === id) return S.lines[i]; return null; }
+  var checks = function () { return S.lines.filter(function (l) { return !l.out && !l.kind; }); };
+  var ready = function () { return S.lines.filter(function (l) { return !l.out && l.kind; }); };
+  var leftOut = function () { return S.lines.filter(function (l) { return l.out; }); };
+  function groupKey(l) { return l.kind + (K[l.kind].person && l.person ? ':' + l.person : ''); }
+  function groups() {
+    var out = [];
+    ORDER.forEach(function (k) {
+      var by = {};
+      ready().forEach(function (l) { if (l.kind !== k) return; var gk = groupKey(l); (by[gk] = by[gk] || []).push(l); });
+      Object.keys(by).forEach(function (gk) { out.push({ key: gk, kind: k, person: by[gk][0].person, lines: by[gk] }); });
+    });
+    return out;
+  }
+  function groupTitle(g) { return K[g.kind].person ? K[g.kind].name(pname(g.person)) : K[g.kind].group; }
+  function sum(list) { return r2(list.reduce(function (a, l) { return a + l.amount; }, 0)); }
+  // The page's total, against what the lines of its kind add up to (every one read, left out or not).
+  function totalCheck() {
+    var mine = S.lines.filter(function (l) { return l.kind === PAGE_TOTAL.kind; });
+    var open = checks().length > 0;
+    var s0 = sum(mine);
+    return { sum: s0, ok: Math.abs(s0 - PAGE_TOTAL.amount) < 0.005, waiting: open && Math.abs(s0 - PAGE_TOTAL.amount) >= 0.005 };
+  }
+
+  // ---------- views ----------
+  function viewHome() {
+    var h = '<div class="top"><h1>Today</h1></div><div class="body">';
+    h += '<div class="secth">Needs you</div>';
+    h += '<div class="hcard"><div class="hrow"><span class="ic in">' + ICON.pages + '</span><span class="lt"><span class="t">1 page to check</span><span class="s">From your photos · 10 lines Bizzy read</span></span></div>';
+    h += '<div class="hpage">' + pageSvg(null) + '</div>';
+    h += '<button class="btn primary" data-act="open">Check</button></div>';
+    return h + '</div>';
+  }
+
+  function checkRow(l) {
+    var who = l.person ? pname(l.person) : '';
+    var h = '<div class="chk" data-line="' + l.id + '">';
+    h += '<button class="chkhead" data-act="focus" data-id="' + l.id + '"><span class="lt"><span class="t">' + esc(l.words) + '</span><span class="s">' + esc(l.q || 'What is it?') + '</span></span><span class="la">' + money(l.amount) + '</span></button>';
+    h += '<div class="gchips">';
+    (l.guesses || ['sale', 'expense']).forEach(function (k) {
+      h += '<button class="chip" data-act="answer" data-id="' + l.id + '" data-k="' + k + '"><span class="kic">' + ICON['k_' + k] + '</span>' + esc(K[k].person ? K[k].name(who) : K[k].chip) + '</button>';
+    });
+    h += '<button class="chip more" data-act="more" data-id="' + l.id + '">More ' + ICON.chev + '</button>';
+    return h + '</div></div>';
+  }
+
+  function personCards() {
+    var by = {};
+    ready().forEach(function (l) { if (K[l.kind].person && l.person) (by[l.person] = by[l.person] || []).push(l); });
+    var ids = Object.keys(by);
+    if (!ids.length) return '';
+    var h = '<div class="secth">After you save</div>';
+    ids.forEach(function (pid) {
+      var p = P(pid); var ls = by[pid];
+      var fresh0 = r2(ls.filter(function (l) { return K[l.kind].eff > 0; }).reduce(function (a, l) { return a + l.amount; }, 0));
+      var back = r2(ls.filter(function (l) { return K[l.kind].eff < 0; }).reduce(function (a, l) { return a + l.amount; }, 0));
+      var will = r2(p.bal + fresh0 - back);
+      h += '<div class="acct"><div class="head"><span class="av solid">' + esc(initials(p.name)) + '</span><div class="lt"><div class="who2">' + esc(p.name) + '</div>';
+      h += will !== 0 ? '<div class="will">' + (will > 0 ? 'Will owe you' : 'You will owe') + '</div><div class="willv"' + (will > 0 ? ' style="color:var(--teal)"' : '') + '>' + money(Math.abs(will)) + '</div>' : '<div class="will" style="color:var(--ink-2)">Nothing owed after this</div>';
+      h += '</div></div><div class="rule"></div>';
+      if (p.bal) h += '<div class="sumrow"><span>Owes you now</span><b>' + money(p.bal) + '</b></div>';
+      if (fresh0) h += '<div class="sumrow"><span>New</span><b>' + money(fresh0) + '</b></div>';
+      if (back) h += '<div class="sumrow"><span>Paid back</span><b>−' + money(back) + '</b></div>';
+      if (fresh0) h += '<div class="terms"><div class="trow">' + ICON.clock + '<span class="lt"><span class="t">Pay by · ' + esc(dayText(addDays(S.day, p.payIn))) + '</span></span>' + ICON.right + '</div></div>';
+      h += '</div>';
+    });
+    return h;
+  }
+
+  function viewReview() {
+    var cs = checks(), gs = groups(), outs = leftOut();
+    var dups = S.lines.filter(function (l) { return l.dup && !l.out; });
+    var h = '<div class="top"><button class="round" data-act="home" aria-label="Back">' + ICON.back + '</button><h1>What I read</h1>';
+    h += '<button class="daychip' + (sameDay(S.day, TODAY) ? '' : ' past') + '" data-act="day">' + ICON.cal + esc(dayText(S.day)) + '</button></div>';
+    h += '<div class="pg" id="pg"><button class="pgbtn" data-act="page" aria-label="See the page big">' + pageSvg(S.focus ? (L(S.focus) || {}).row : null) + '</button></div>';
+    h += '<div class="body rv" id="body">';
+    // A repeat Bizzy found: left out, never deleted.
+    if (dups.length && !S.dupsDone) {
+      h += '<div class="notice"><div class="nt"><b>Looks already saved.</b> ' + esc(dups[0].dup) + '.</div><div class="nbtns"><button class="btn soft small" data-act="dupOut">Leave it out</button><button class="btn grey small" data-act="dupKeep">Save it again</button></div></div>';
+    }
+    if (cs.length) {
+      h += '<div class="secth">To check <span class="cnt">' + cs.length + '</span></div>';
+      cs.forEach(function (l) { h += checkRow(l); });
+    }
+    gs.forEach(function (g) {
+      var k = K[g.kind];
+      h += '<div class="grp2" data-group="' + g.key + '"><div class="gh2"><span class="ic ' + k.dir + '">' + ICON['k_' + g.kind] + '</span><span class="t">' + esc(groupTitle(g)) + '</span><span class="n">' + g.lines.length + '</span><span class="v ' + k.dir + '">' + money(sum(g.lines)) + '</span></div>';
+      g.lines.forEach(function (l) {
+        h += '<button class="rl' + (S.focus === l.id ? ' on' : '') + '" data-act="edit" data-id="' + l.id + '"><span class="lt"><span class="t">' + esc(l.words) + '</span></span><span class="la ' + k.dir + '">' + money(l.amount) + '</span><span class="go">' + ICON.right + '</span></button>';
+      });
+      if (g.kind === PAGE_TOTAL.kind) {
+        var tc = totalCheck();
+        h += '<div class="tcheck' + (tc.ok ? ' ok' : tc.waiting ? '' : ' off') + '">' + (tc.ok ? ICON.tick : ICON.warn) + '<span>' + (tc.ok ? 'Matches the page: ' + esc(PAGE_TOTAL.label.toLowerCase()) + ' ' + money(PAGE_TOTAL.amount) : 'Sales add up to ' + money(tc.sum) + '; the page says ' + money(PAGE_TOTAL.amount) + '.') + '</span></div>';
+      }
+      h += '</div>';
+    });
+    h += personCards();
+    if (S.notes.length) {
+      h += '<div class="secth">Bizzy also noticed</div>';
+      S.notes.forEach(function (n) { h += '<div class="noted"><span class="lt"><span class="t">' + esc(n.text) + '</span><span class="s">Kept to help plan your stock</span></span><button class="x" data-act="dropNote" data-id="' + n.id + '" aria-label="Forget this">' + ICON.x + '</button></div>'; });
+    }
+    if (outs.length) {
+      h += '<div class="secth">Left out <span class="cnt">' + outs.length + '</span></div>';
+      outs.forEach(function (l) { h += '<div class="rl out"><span class="lt"><span class="t">' + esc(l.words) + '</span><span class="s">Not saved</span></span><span class="la">' + money(l.amount) + '</span><button class="btn grey small" data-act="putBack" data-id="' + l.id + '">Put back</button></div>'; });
+    }
+    h += '</div>';
+    var n = ready().length;
+    h += '<div class="deck"><div class="actions">';
+    h += '<button class="btn soft" data-act="addLine">' + ICON.plus + ' Line</button>';
+    h += '<button class="btn primary" data-act="save"' + (n ? '' : ' disabled') + '>Save ' + n + (n === 1 ? ' line' : ' lines') + '</button></div>';
+    if (cs.length) h += '<div class="deckNote">' + cs.length + ' still to check — they wait on Home</div>';
+    return h + '</div>';
+  }
+
+  function viewSaved() {
+    var sv = S.saved;
+    var h = '<div class="body first">';
+    h += '<div class="done"><span class="ok">' + ICON.check + '</span><h2>Saved</h2><p>' + esc(sv.words) + '<br>for ' + esc(longDay(S.day)) + '.</p></div>';
+    sv.people.forEach(function (p) {
+      h += '<div class="srow"><span class="av solid">' + esc(initials(p.name)) + '</span><span class="lt"><span class="t">' + esc(p.name) + '</span><span class="s">' + money(p.amount) + '</span></span><button class="btn soft small">Send slip</button></div>';
+    });
+    if (sv.waiting) h += '<div class="note">' + sv.waiting + (sv.waiting === 1 ? ' line waits' : ' lines wait') + ' on Home to be checked.</div>';
+    h += '<div class="note">Find them in Records, under ' + esc(dayText(S.day).toLowerCase() === 'yesterday' ? 'yesterday' : dayText(S.day)) + '.</div>';
+    h += '</div><div class="deck"><div class="actions"><button class="btn primary" data-act="doneSaved">Done</button></div></div>';
+    return h;
+  }
+
+  function sheetHead(title, sub) {
+    return '<header><div class="lt"><h2>' + esc(title) + '</h2>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div><button class="round" data-act="closeSheet" aria-label="Close">' + ICON.x + '</button></header>';
+  }
+  function kindOpt(k, l) {
+    var who = l.person ? pname(l.person) : '';
+    return '<button class="opt" data-act="pickKind" data-k="' + k + '"><span class="ic ' + K[k].dir + '">' + ICON['k_' + k] + '</span><span><span class="t">' + esc(K[k].name(who)) + '</span><span class="s">' + esc(K[k].sub) + '</span></span>' + (l.kind === k ? '<span class="tick">' + ICON.tick + '</span>' : '') + '</button>';
+  }
+  function viewSheet() {
+    var sh = S.sheet; if (!sh) return '';
+    var h = '<div class="scrim" data-act="closeSheet"><div class="sheet" data-act="noop">';
+    if (sh.type === 'kinds') {
+      var l = L(sh.id); var who = l.person ? pname(l.person) : '';
+      h += sheetHead('What is it?', l.words + ' · ' + money(l.amount)) + '<div class="list">';
+      h += '<div class="grp">Paid now</div>' + kindOpt('sale', l) + kindOpt('expense', l);
+      h += '<div class="grp">' + (who ? 'With ' + esc(who) : 'With someone') + '</div>' + kindOpt('owesMe', l) + kindOpt('paidMe', l) + kindOpt('iOwe', l) + kindOpt('iPaid', l);
+      h += '<div class="grp">Loans</div>' + kindOpt('lent', l) + kindOpt('borrowed', l) + '</div>';
+    } else if (sh.type === 'edit') {
+      var e = L(sh.id);
+      h += sheetHead(e.words, 'Line ' + (e.row - 1) + ' on the page') + '<div class="form">';
+      h += '<button class="erow" data-act="kindsFor" data-id="' + e.id + '"><span class="ic ' + K[e.kind].dir + '">' + ICON['k_' + e.kind] + '</span><span class="lt"><span class="t">' + esc(K[e.kind].person ? K[e.kind].name(pname(e.person)) : K[e.kind].chip) + '</span><span class="s">What it is</span></span>' + ICON.right + '</button>';
+      h += '<button class="erow" data-act="whoFor" data-id="' + e.id + '"><span class="av' + (e.person ? ' solid' : ' none') + '">' + (e.person ? esc(initials(pname(e.person))) : ICON.user) + '</span><span class="lt"><span class="t">' + esc(e.person ? pname(e.person) : 'Who?') + '</span><span class="s">' + (e.person ? 'The person' : 'Nobody on this line') + '</span></span>' + ICON.right + '</button>';
+      h += '<div class="field"><label for="ew">Words</label><input id="ew" type="text" autocomplete="off" value="' + esc(e.words) + '"></div>';
+      h += '<div class="field"><label for="ea">Amount</label><input id="ea" type="text" inputmode="decimal" autocomplete="off" value="' + e.amount + '"></div>';
+      h += '<div class="ebtns"><button class="btn soft" data-act="leaveOut" data-id="' + e.id + '">Leave this out</button><button class="btn primary" data-act="editDone" data-id="' + e.id + '">Done</button></div></div>';
+    } else if (sh.type === 'who') {
+      var w = L(sh.id);
+      h += sheetHead('Who?', w.words) + '<div class="list">';
+      if (w.person) h += '<button class="opt" data-act="pickWho" data-p=""><span class="av none">' + ICON.x + '</span><span><span class="t">No one</span></span></button>';
+      S.people.forEach(function (p) {
+        h += '<button class="opt" data-act="pickWho" data-p="' + p.id + '"><span class="av solid">' + esc(initials(p.name)) + '</span><span><span class="t">' + esc(p.name) + '</span><span class="s">' + (p.bal > 0 ? 'Owes you ' + money(p.bal) : 'Nothing owed') + '</span></span>' + (w.person === p.id ? '<span class="tick">' + ICON.tick + '</span>' : '') + '</button>';
+      });
+      h += '</div>';
+    } else if (sh.type === 'day') {
+      h += sheetHead('Which day is this page?', 'Bizzy read “7/12” at the top') + '<div class="list">';
+      [0, -1, -2, -3].forEach(function (n) {
+        var d = addDays(TODAY, n);
+        h += '<button class="opt" data-act="pickDay" data-n="' + n + '"><span><span class="t">' + esc(dayText(d)) + '</span><span class="s">' + esc(longDay(d)) + '</span></span>' + (sameDay(S.day, d) ? '<span class="tick">' + ICON.tick + '</span>' : '') + '</button>';
+      });
+      h += '</div>';
+    } else if (sh.type === 'add') {
+      h += sheetHead('Add a line', 'Something Bizzy did not read') + '<div class="form">';
+      h += '<div class="field"><label for="nw">What was it?</label><input id="nw" type="text" autocomplete="off" placeholder="Like: sugar"></div>';
+      h += '<div class="field"><label for="na">Amount</label><input id="na" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>';
+      h += '<div class="chips"><button class="chip on" data-act="newKind" data-k="sale">Sale</button><button class="chip" data-act="newKind" data-k="expense">Expense</button></div>';
+      h += '<button class="btn primary" data-act="addDone">Add</button></div>';
+    }
+    return h + '</div></div>';
+  }
+  function viewPage() {
+    if (!S.pageOpen) return '';
+    return '<div class="pgbig" data-act="closePage"><div class="pgbigin">' + pageSvg(S.focus ? (L(S.focus) || {}).row : null) + '</div><button class="round pgclose" data-act="closePage" aria-label="Close">' + ICON.x + '</button></div>';
+  }
+
+  // ---------- movement: only to show what changed ----------
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+  function stage() { return document.querySelector('.device') || document.body; }
+  function relRect(el) { var s0 = stage().getBoundingClientRect(); var r0 = el.getBoundingClientRect(); return { x: r0.left - s0.left, y: r0.top - s0.top, w: r0.width, h: r0.height }; }
+  function flyLine(f) {
+    // The answered line travels into its group; the group's count rises in.
+    var grp = app.querySelector('[data-group="' + f.group + '"]'); if (!grp) return;
+    var row = grp.querySelector('[data-id="' + f.id + '"]') || grp;
+    var to = relRect(row);
+    var g = document.createElement('div'); g.className = 'ghostline'; g.innerHTML = f.html;
+    g.style.left = f.from.x + 'px'; g.style.top = f.from.y + 'px'; g.style.width = f.from.w + 'px';
+    stage().appendChild(g);
+    row.style.opacity = '0';
+    g.animate([{ transform: 'translate(0, 0)', opacity: 1 }, { transform: 'translate(' + (to.x - f.from.x) + 'px, ' + (to.y - f.from.y) + 'px)', opacity: 1 }], { duration: 480, easing: EASE, fill: 'forwards' }).onfinish = function () {
+      g.remove(); row.style.opacity = '';
+      row.animate([{ backgroundColor: 'rgba(0, 94, 119, 0.10)' }, { backgroundColor: 'transparent' }], { duration: 700, easing: 'ease-out' });
+    };
+    var n = grp.querySelector('.n'); if (n) n.animate([{ transform: 'translateY(70%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 360, easing: EASE, fill: 'backwards' });
+  }
+
+  // ---------- render ----------
+  var app = document.getElementById('app');
+  function render() {
+    var body = document.getElementById('body');
+    var keep = body ? body.scrollTop : 0;
+    var h = S.screen === 'home' ? viewHome() : S.screen === 'saved' ? viewSaved() : viewReview();
+    app.innerHTML = h + viewSheet() + viewPage();
+    var nb = document.getElementById('body');
+    if (nb) { nb.scrollTop = keep; foldPage(); nb.addEventListener('scroll', foldPage, { passive: true }); setTimeout(foldPage, 240); }
+    if (S.fly && !calm) flyLine(S.fly);
+    S.fly = null;
+  }
+  // The page folds smaller as the lines are scrolled, and stays at the top.
+  function foldPage() {
+    var b = document.getElementById('body'); var pg = document.getElementById('pg');
+    if (!b || !pg) return;
+    pg.classList.toggle('small', b.scrollTop > 24);
+    glidePage(pg);
+  }
+  // The page glides so the line being looked at is in view (big or folded).
+  function glidePage(pg) {
+    var svg = pg.querySelector('.pgsvg'); var f = S.focus && L(S.focus);
+    if (!svg) return;
+    var small = pg.classList.contains('small');
+    var view = small ? 92 : 236;
+    var sc = (svg.getBoundingClientRect().width || 220) / 300;
+    var shift = 0;
+    if (f && f.row != null) {
+      var y = (34 + 30 * f.row - 10) * sc + (small ? -6 : 10);
+      shift = Math.min(0, Math.max(view / 2 - y, view - (34 + 30 * 15 + 10) * sc - 10));
+    }
+    svg.style.transform = 'translateY(' + Math.round(shift) + 'px) rotate(-1.2deg)';
+  }
+
+  // ---------- acting ----------
+  function answer(id, k, fromEl) {
+    var l = L(id); if (!l) return;
+    var from = null;
+    if (fromEl && !calm) {
+      var card = fromEl.closest('.chk');
+      if (card) from = relRect(card.querySelector('.chkhead'));
+    }
+    l.kind = k;
+    S.focus = id;
+    if (from) S.fly = { id: id, group: groupKey(l), from: from, html: '<span class="lt"><span class="t">' + esc(l.words) + '</span></span><span class="la ' + K[k].dir + '">' + money(l.amount) + '</span>' };
+    render();
+  }
+  function save() {
+    var r = ready();
+    var counts = {};
+    r.forEach(function (l) { var w = K[l.kind].person ? 'credit' : l.kind; counts[w] = (counts[w] || 0) + 1; });
+    var bits = [];
+    if (counts.sale) bits.push(counts.sale + (counts.sale === 1 ? ' sale' : ' sales'));
+    if (counts.expense) bits.push(counts.expense + (counts.expense === 1 ? ' expense' : ' expenses'));
+    if (counts.credit) bits.push(counts.credit + ' with people');
+    var people = [];
+    r.forEach(function (l) {
+      if (l.kind !== 'owesMe' || !l.person) return;
+      var p = people.filter(function (x) { return x.id === l.person; })[0];
+      if (!p) { p = { id: l.person, name: pname(l.person), amount: 0 }; people.push(p); }
+      p.amount = r2(p.amount + l.amount);
+    });
+    S.saved = { words: bits.join(', '), people: people, waiting: checks().length };
+    S.screen = 'saved'; S.sheet = null; render();
+  }
+
+  app.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-act]');
+    if (!t || !app.contains(t)) return;
+    var act = t.getAttribute('data-act');
+    if (act === 'noop') { e.stopPropagation(); return; }
+    var id = t.getAttribute('data-id');
+    switch (act) {
+      case 'open': S.screen = 'review'; render(); break;
+      case 'home': S.screen = 'home'; S.focus = null; render(); break;
+      case 'focus': S.focus = S.focus === id ? null : id; render(); break;
+      case 'answer': answer(id, t.getAttribute('data-k'), t); break;
+      case 'more': S.focus = id; S.sheet = { type: 'kinds', id: id, from: 'check' }; render(); break;
+      case 'kindsFor': S.sheet = { type: 'kinds', id: id, from: 'edit' }; render(); break;
+      case 'pickKind': {
+        var sh = S.sheet; var k = t.getAttribute('data-k'); var l = L(sh.id);
+        if (K[k].person && !l.person) { S.sheet = { type: 'who', id: l.id, then: k, back: sh.from }; render(); break; }
+        if (sh.from === 'check') { S.sheet = null; answer(l.id, k, null); break; }
+        l.kind = k; S.sheet = { type: 'edit', id: l.id }; render(); break;
+      }
+      case 'edit': S.focus = id; S.sheet = { type: 'edit', id: id }; render(); break;
+      case 'whoFor': S.sheet = { type: 'who', id: id, back: 'edit' }; render(); break;
+      case 'pickWho': {
+        var w = L(S.sheet.id); var pid = t.getAttribute('data-p') || null; var then = S.sheet.then;
+        w.person = pid;
+        if (!pid && w.kind && K[w.kind].person) w.kind = K[w.kind].dir === 'in' ? 'sale' : 'expense';
+        if (then) { if (S.sheet.back === 'check') { S.sheet = null; answer(w.id, then, null); break; } w.kind = then; }
+        S.sheet = { type: 'edit', id: w.id }; render(); break;
+      }
+      case 'editDone': {
+        var ed = L(id);
+        var nw = (document.getElementById('ew').value || '').trim(); var na = parseFloat((document.getElementById('ea').value || '').replace(/,/g, ''));
+        if (nw) ed.words = nw; if (na > 0) ed.amount = r2(na);
+        S.sheet = null; render(); break;
+      }
+      case 'leaveOut': { var lo = L(id); lo.out = true; S.sheet = null; S.focus = null; render(); break; }
+      case 'putBack': { var pb = L(id); pb.out = false; render(); break; }
+      case 'dupOut': S.lines.forEach(function (l) { if (l.dup) l.out = true; }); S.dupsDone = true; render(); break;
+      case 'dupKeep': S.dupsDone = true; render(); break;
+      case 'dropNote': S.notes = S.notes.filter(function (n) { return n.id !== id; }); render(); break;
+      case 'day': S.sheet = { type: 'day' }; render(); break;
+      case 'pickDay': S.day = addDays(TODAY, Number(t.getAttribute('data-n'))); S.sheet = null; render(); break;
+      case 'page': S.pageOpen = true; render(); break;
+      case 'closePage': S.pageOpen = false; render(); break;
+      case 'addLine': S.sheet = { type: 'add', kind: 'sale' }; render(); break;
+      case 'newKind': S.sheet.kind = t.getAttribute('data-k'); app.querySelectorAll('[data-act="newKind"]').forEach(function (c) { c.classList.toggle('on', c === t); }); break;
+      case 'addDone': {
+        var aw = (document.getElementById('nw').value || '').trim(); var aa = parseFloat((document.getElementById('na').value || '').replace(/,/g, ''));
+        if (!(aa > 0)) break;
+        S.lines.push({ id: 'n' + Date.now(), words: aw || (S.sheet.kind === 'sale' ? 'Sale' : 'Expense'), amount: r2(aa), kind: S.sheet.kind, row: null });
+        S.sheet = null; render(); break;
+      }
+      case 'save': save(); break;
+      case 'doneSaved': fresh(); render(); break;
+      case 'closeSheet': S.sheet = null; render(); break;
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { if (S.sheet) { S.sheet = null; render(); } else if (S.pageOpen) { S.pageOpen = false; render(); } }
+  });
+  var againBtn = document.getElementById('again');
+  if (againBtn) againBtn.addEventListener('click', function () { fresh(); render(); });
+
+  fresh(); render();
+})();
+
+</script>
+<script>
+(function () {
+  var BUILD = '20261208121436';
+  function check() {
+    fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
+      v = (v || '').trim();
+      if (!v || v === BUILD) return;
+      var want = 'v=' + v;
+      if (location.search.indexOf(want) >= 0) return;
+      location.replace('./?' + want);
+    }).catch(function () {});
+  }
+  check();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });
+})();
+</script>
